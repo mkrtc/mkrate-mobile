@@ -11,14 +11,16 @@ that cryptography, pairing, secure storage, or relay connectivity is implemented
 Do not publish credentials, pairing material, device identifiers, private
 session content, or proof-of-concept secrets in a public issue.
 
-No public repository or private vulnerability intake channel has been created
-for this project yet. Before the first executable client code is accepted, the
-maintainers **must** publish a private reporting channel and response policy.
-Until then:
+Report privately through GitHub's private vulnerability reporting on the Mkrate
+Mobile repository: **Security → Advisories → "Report a vulnerability"**, i.e.
+<https://github.com/mkrtc/mkrate-mobile/security/advisories/new>. No dedicated
+security mailbox is operated; use the GitHub private advisory flow rather than
+email. In addition:
 
 - documentation errors that contain no sensitive details may be proposed as a
-  normal patch;
-- sensitive findings should be held privately rather than posted publicly;
+  normal patch or [GitHub issue](https://github.com/mkrtc/mkrate-mobile/issues);
+- sensitive findings should go through the private advisory flow, not a public
+  issue;
 - do not probe infrastructure or `relay.mkrate.ru`: this repository does not
   claim that any Mkrate relay is deployed or authorized for testing.
 

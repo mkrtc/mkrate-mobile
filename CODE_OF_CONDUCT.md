@@ -15,13 +15,17 @@ We expect all participants to:
 
 ## Enforcement
 
-This project does not yet have a public repository or a project-specific private
-conduct reporting channel. Before public contributions are opened, maintainers
-must publish confidential contact details and an enforcement process here.
+Report conduct concerns privately to the maintainers. For a **private** report,
+open a private advisory (it is not limited to security issues and stays private to
+the maintainers) at <https://github.com/mkrtc/mkrate-mobile/security/advisories/new>,
+or contact a maintainer through their GitHub profile at
+[github.com/mkrtc/mkrate-mobile](https://github.com/mkrtc/mkrate-mobile). For
+general, non-sensitive matters, use a
+[GitHub issue or discussion](https://github.com/mkrtc/mkrate-mobile/issues).
 
-Until then, do not send reports to Craft Docs Ltd. or another upstream project:
-Mkrate Mobile is independently maintained. Do not place sensitive incident
-details in a public issue.
+Do not send reports to Craft Docs Ltd. or another upstream project: Mkrate Mobile
+is independently maintained. Do not place sensitive incident details in a public
+issue.
 
 ## Attribution
 

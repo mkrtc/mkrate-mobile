@@ -48,6 +48,15 @@ Start with the [documentation index](docs/README.md).
 - [Protocol consumption and governance](docs/protocol-governance.md)
 - [Milestones and acceptance criteria](docs/roadmap.md)
 - [Expo vs bare React Native decision brief](docs/decisions/react-native-runtime.md)
+- [Brand subset](docs/assets/BRAND.md)
+
+## Brand
+
+Mkrate Mobile shares the Mkrate family visual identity. A documentation-only
+brand subset (mark, wordmark, lockup, app-icon source, palette essentials) lives
+in [docs/assets/](docs/assets/BRAND.md). Consistent with this repository's
+pre-bootstrap status, no packaged app icon or asset pipeline exists yet; the
+canonical brand sources live in the Mkrate Desktop repository under `docs/brand/`.
 
 ## Scope of the next phase
 

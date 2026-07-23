@@ -31,6 +31,11 @@ currently exists.
 9. [Expo vs bare React Native](decisions/react-native-runtime.md) — an explicitly
    open decision and the evidence required to resolve it.
 
+## Brand
+
+10. [Brand subset](assets/BRAND.md) — documentation-only Mkrate mark/wordmark/
+    lockup/app-icon source and palette essentials; no packaged asset exists yet.
+
 ## Normative language
 
 **MUST**, **MUST NOT**, **SHOULD**, and **MAY** describe future conformance
