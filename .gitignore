@@ -1,0 +1,42 @@
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+
+# Logs and generated output
+*.log
+coverage/
+dist/
+build/
+.tmp/
+tmp/
+
+# Future JavaScript / React Native outputs
+node_modules/
+.expo/
+.expo-shared/
+.android/
+.ios/
+android/.gradle/
+android/local.properties
+ios/Pods/
+ios/DerivedData/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
+# Test and tooling caches
+.cache/
+.eslintcache
+*.tsbuildinfo

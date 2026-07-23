@@ -1,0 +1,22 @@
+Mkrate Mobile
+Copyright 2026 Mkrate Mobile contributors
+
+This documentation-first project is informed by and intended to interoperate
+with an independently maintained derivative of Craft Agents.
+
+Craft Agents
+Copyright 2026 Craft Docs Ltd.
+
+Craft Agents is available under the Apache License, Version 2.0, from:
+https://github.com/craft-ai-agents/craft-agents-oss
+
+The independently maintained fork that motivated this project is available at:
+https://github.com/mkrtc/craft-agents-oss
+
+“Craft”, “Craft Agents”, and related names and marks are the property of their
+respective owners. Their appearance here is solely for attribution and
+compatibility description and does not imply sponsorship, endorsement, or
+affiliation.
+
+This repository currently contains no application code or third-party runtime
+dependencies. Future dependencies must retain their own required notices.
