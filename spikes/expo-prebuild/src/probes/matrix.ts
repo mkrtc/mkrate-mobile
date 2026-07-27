@@ -30,5 +30,5 @@ export const probeMatrix: readonly ProbeEvidence[] = Object.freeze([
   { id: 'pairing-input', title: 'QR + manual pairing', host: 'PASS', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Canonical parser tests pass; camera permission and SAS UI require release/device evidence.' },
   { id: 'transport-lifecycle', title: 'Wake, reconnect, reconcile', host: 'PASS', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Pure state model passes; OS lifecycle/WebSocket behavior is not release-proven.' },
   { id: 'push-wakeup', title: 'Content-free push wake-up', host: 'PASS', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Strict wake-hint parser passes; APNs/FCM delivery and token rotation need credentials/devices.' },
-  { id: 'clean-release-conformance', title: 'Clean generation + release fixtures', host: 'BLOCKED', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Requires a clean committed prebuild comparison and native release fixture runs.' },
+  { id: 'clean-release-conformance', title: 'Clean generation + release fixtures', host: 'PASS', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Same-host committed clean generation is deterministic; native canonical release fixtures remain unimplemented.' },
 ]);

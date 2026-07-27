@@ -53,6 +53,8 @@ Host tests currently prove only:
 
 The local Swift/Kotlin module is deliberately a fail-closed boundary. It reports crypto/Noise and secure-vault probes as `BLOCKED` until an application-owned implementation passes canonical native release fixtures and physical-device lifecycle tests.
 
-## Toolchain limitations on the current Linux host
+## Current Linux / Android evidence
 
-JDK 17 is available, but Android platform 36 and build-tools 36.0.0 are not installed in the read-only system SDK. Android release compilation is therefore BLOCKED. iOS pods/Xcode/signing/Keychain/APNs/camera/device evidence requires macOS and devices and is also BLOCKED.
+A checksum-verified Android command-line toolset and isolated user-local SDK now provide platform/build-tools 36, NDK 27.1.12297006, CMake 3.22.1, and JDK 17. A release APK compiled, installed, and cold-launched on a locked verified-boot Samsung API 36 physical device; the Kotlin module linked and returned the intentionally blocked security capabilities. The APK used non-production debug signing.
+
+This is release-wiring evidence only. Minimum API 30, crypto/vault/camera/push/background behavior, reinstall/backup, production signing, and binary reproducibility remain BLOCKED. iOS pods/Xcode/signing/Keychain/APNs/camera/device evidence still requires macOS and devices.

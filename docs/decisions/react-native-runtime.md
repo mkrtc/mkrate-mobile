@@ -80,9 +80,12 @@ The approved disposable lab provides:
 - exact local consumption of the clean relay artifact from commit
   `a2382beb1513cbd2808c6c91f99a7a96b0fd879d` without copied schemas; and
 - passing package, TypeScript, host model, dependency, Expo config, and Expo
-  Doctor checks.
+  Doctor checks;
+- byte-stable same-host clean generation across two committed-source runs; and
+- Android API 36 physical-device release APK compile/install/cold-launch with
+  the application-owned Kotlin module linked (non-production debug signing).
 
-This evidence is package/host/static-generation scope only. Native crypto/Noise,
+This evidence is package/host/static-generation/release-wiring scope only. Native crypto/Noise,
 secure vault, camera/SAS UX, lifecycle WebSocket, APNs/FCM, native release
 fixtures, physical-device behavior, and signed iOS/Android builds remain
 `BLOCKED`. The candidate currently exposes no private material or Noise state to

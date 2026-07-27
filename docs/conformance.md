@@ -67,8 +67,13 @@ this document.
 - Expo SDK dependency/config health: **PASS** (20/20 Expo Doctor);
 - native security module discovery for Apple and Android clean generation:
   **PASS** as static autolinking evidence only;
-- Android release compilation: **BLOCKED** on the current host because platform
-  36/build-tools 36.0.0 are absent from the read-only SDK;
+- same-host clean committed CNG generation: **PASS** (two unnormalized runs,
+  107 generated paths, digest `4b7649465a7ce46066de5e7db8c2d524a130837ec904bef997e896232b482f5d`);
+- Android API 36 release wiring: **PASS** for APK compile/install/cold-launch and
+  local Kotlin module linkage on one locked verified-boot physical device;
+  signing is non-production and no mandatory security behavior passed;
+- Android minimum API 30 and all crypto/vault/camera/push/lifecycle device
+  evidence: **BLOCKED**;
 - iOS build/device evidence: **BLOCKED** off macOS; and
 - every mandatory crypto/vault/camera/lifecycle/push/release/device probe:
   **BLOCKED**, never replaced by a JavaScript PASS.

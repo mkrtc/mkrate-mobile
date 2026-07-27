@@ -34,7 +34,10 @@ Completed or partially completed:
 - exploratory iOS 17 / Android 11/API 30 floors and no-telemetry M1 policy;
 - strict host models for pairing input, content-free push, ordered reconcile,
   desktop acknowledgment, no offline queue, and two-desktop namespace isolation;
-- Expo dependency/config health and static native module autolinking proven.
+- Expo dependency/config health and static native module autolinking proven;
+- two-run same-host clean CNG source-tree determinism proven; and
+- one Android API 36 physical release APK compiled, installed, cold-launched,
+  and linked the local Kotlin boundary (wiring only, debug-signed).
 
 Still required:
 

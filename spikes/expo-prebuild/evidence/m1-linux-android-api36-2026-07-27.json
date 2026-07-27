@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-07-27",
+  "evidenceScope": "M1 package-host-clean-generation-and-android-release-wiring-only",
+  "testedMobileSourceCommit": "4cb7edbd1320391065600a7ecaa66b8dd55aeb22",
+  "protocolArtifact": {
+    "sourceCommit": "a2382beb1513cbd2808c6c91f99a7a96b0fd879d",
+    "packageVersion": "0.1.0",
+    "tarballSha256": "595a1f2596b940cdad2ab7120a657478a826103728a130ddefe985f45a859465",
+    "fixtureSetDigestSha256": "e3fa1f97ba91eda08af8e10e7d122eabea75f29b5b83c17789a3815a918929dd",
+    "channelStatus": "local-prepublication-evidence-only"
+  },
+  "host": {
+    "os": "linux-x64",
+    "bun": "1.3.14",
+    "node": "26.4.0",
+    "java": "17.0.19",
+    "expo": "57.0.8",
+    "reactNative": "0.86.0",
+    "typescript": "PASS",
+    "hostTests": {
+      "passed": 5,
+      "failed": 0,
+      "assertions": 16
+    },
+    "expoDoctor": {
+      "passed": 20,
+      "failed": 0
+    },
+    "cleanPrebuild": {
+      "status": "PASS",
+      "runs": 2,
+      "generatedPaths": 107,
+      "generatedTreeDigestSha256": "4b7649465a7ce46066de5e7db8c2d524a130837ec904bef997e896232b482f5d",
+      "normalization": "none",
+      "limitations": [
+        "Same-host source-tree determinism only",
+        "Linux iOS generation is static evidence",
+        "No signed-binary reproducibility claim"
+      ]
+    }
+  },
+  "androidReleaseWiring": {
+    "status": "PASS",
+    "scope": "release-apk-build-install-cold-launch-and-native-module-link-only",
+    "device": {
+      "manufacturer": "samsung",
+      "model": "SM-S931B",
+      "androidRelease": "16",
+      "apiLevel": 36,
+      "abi": "arm64-v8a",
+      "verifiedBoot": "green",
+      "bootloaderLocked": true
+    },
+    "build": {
+      "minSdk": 30,
+      "compileSdk": 36,
+      "targetSdk": 36,
+      "buildTools": "36.0.0",
+      "ndk": "27.1.12297006",
+      "gradle": "9.3.1",
+      "apkSha256": "48b07c99364a414b379082680ce8d9ec28a3b0afdc7f9cc9d4ee6d20a42c97f9",
+      "debuggableFlagPresent": false,
+      "signature": "non-production Android Debug certificate",
+      "signatureCertificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c"
+    },
+    "runtime": {
+      "coldLaunch": "PASS",
+      "nativeBoundaryLinked": true,
+      "uiAutomationTextObserved": true,
+      "appCrashObserved": false,
+      "sensitiveAppLogTokenObserved": false
+    }
+  },
+  "blocked": [
+    "Native Ed25519/X25519/Noise XX/IK implementation and release fixtures",
+    "Android Keystore wrapped vault, security-level reporting, backup/reinstall and two-binding device tests",
+    "QR camera and SAS device UX",
+    "WebSocket background/terminate/reconcile device behavior",
+    "FCM token rotation and content-free wake delivery",
+    "Android minimum API 30 device coverage",
+    "Production signing and signed-binary reproducibility",
+    "All iOS build, Keychain, APNs, camera and physical-device evidence",
+    "Public npm protocol publication and provenance"
+  ],
+  "claimsForbidden": [
+    "M1 complete",
+    "Expo runtime selected",
+    "crypto or vault ready",
+    "beta or release ready",
+    "production signing proven"
+  ]
+}
