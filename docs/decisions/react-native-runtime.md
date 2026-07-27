@@ -75,8 +75,9 @@ The approved disposable lab provides:
 - exact Bun 1.3.14, Expo 57.0.8, React Native 0.86.0, and lockfile pins;
 - exploratory iOS 17 and Android 11/API 30 floors with Android compile/target 36;
 - clean-generated, ignored `ios/` and `android/` projects;
-- declarative config/plugin changes and an autolinked application-owned
-  Swift/Kotlin security boundary;
+- declarative config/plugin changes and an application-owned Swift/Kotlin
+  security boundary; Android autolinking/compilation is proven, while the Apple
+  podspec/module metadata is only an uncompiled input and remains `BLOCKED`;
 - exact local consumption of the clean relay artifact from commit
   `a2382beb1513cbd2808c6c91f99a7a96b0fd879d` without copied schemas; and
 - passing package, TypeScript, host model, dependency, Expo config, and Expo

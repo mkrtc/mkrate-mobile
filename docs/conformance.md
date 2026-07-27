@@ -62,11 +62,14 @@ this document.
 
 - package shape, exact local digest/source pin, epoch/version, and ten fixture
   classes: **PASS**;
-- strict TypeScript and host pairing/push/reconcile/binding-isolation models:
-  **PASS** (5 tests / 16 assertions);
+- strict TypeScript and host artifact/pairing/push/reconcile/binding-isolation
+  models: **PASS** (6 tests / 20 assertions);
 - Expo SDK dependency/config health: **PASS** (20/20 Expo Doctor);
-- native security module discovery for Apple and Android clean generation:
-  **PASS** as static autolinking evidence only;
+- Android native module autolinking and release compilation: **PASS** for
+  wiring only;
+- Apple podspec/module metadata and clean-generated project inputs: present, but
+  CocoaPods/Xcode discovery, parsing, compilation, and runtime linkage:
+  **BLOCKED**;
 - same-host clean committed CNG generation: **PASS** (two unnormalized runs,
   107 generated paths, digest `4b7649465a7ce46066de5e7db8c2d524a130837ec904bef997e896232b482f5d`);
 - Android API 36 release wiring: **PASS** for APK compile/install/cold-launch and

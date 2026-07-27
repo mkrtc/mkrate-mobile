@@ -7,7 +7,9 @@ import {
 } from '@mkrate/relay-protocol';
 import { CONFORMANCE_INPUTS } from '@mkrate/relay-protocol/fixtures';
 import manifest from '@mkrate/relay-protocol/conformance/manifest.json';
+import evidence from '../../evidence/m1-linux-android-api36-2026-07-27.json';
 import { bindingStorageNamespace } from './bindingScope';
+import { artifactEvidence, probeMatrix } from './matrix';
 import { validateManualPairingCode, validateQrPairingInput } from './pairing';
 import { parseWakeHint } from './pushWake';
 import { initialTransportState, reduceTransport } from './transportLifecycle';
@@ -20,6 +22,14 @@ describe('canonical artifact consumption', () => {
     expect(manifest.protocolVersion).toBe(1);
     expect(manifest.fixtureClassCount).toBe(10);
     expect(manifest.sourceTreeState).toBe('clean');
+    expect(artifactEvidence.fixtureDigest).toBe(evidence.protocolArtifact.fixtureSetDigestSha256);
+  });
+
+  test('binds dashboard PASS claims to recorded evidence and keeps native probes blocked', () => {
+    const cleanGeneration = probeMatrix.find((probe) => probe.id === 'clean-release-conformance');
+    expect(evidence.host.cleanPrebuild.status).toBe('PASS');
+    expect(cleanGeneration?.host).toBe('PASS');
+    expect(probeMatrix.every((probe) => probe.android === 'BLOCKED' && probe.ios === 'BLOCKED')).toBeTrue();
   });
 });
 

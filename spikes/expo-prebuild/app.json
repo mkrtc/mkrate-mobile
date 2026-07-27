@@ -16,12 +16,22 @@
       "supportsTablet": false,
       "infoPlist": {
         "UIFileSharingEnabled": false,
-        "LSSupportsOpeningDocumentsInPlace": false
+        "LSSupportsOpeningDocumentsInPlace": false,
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": false
+        }
       }
     },
     "android": {
       "package": "com.mkrate.spike.prebuild",
       "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.VIBRATE"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#101828",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -46,14 +56,6 @@
           }
         }
       ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Allow the Mkrate M1 spike to scan a one-time desktop pairing code.",
-          "recordAudioAndroid": false
-        }
-      ],
-      "expo-notifications",
       "./plugins/withMkrateSecurity"
     ],
     "extra": {

@@ -2,8 +2,10 @@
 
 ## Status
 
-This is a target architecture for a future React Native client. No client
-runtime, package, or service is implemented in this repository.
+This remains the target architecture for a future production React Native
+client. A disposable M1 Expo prebuild evidence lab is implemented under
+`spikes/expo-prebuild`; it is not the production runtime, session client, or
+service and does not change the authority model below.
 
 ## Product boundary
 

@@ -1,10 +1,11 @@
 # Mkrate brand (mobile subset)
 
 Shared visual identity for **Mkrate Mobile**, part of the Mkrate family (Mkrate
-Desktop, Mkrate Relay, Mkrate Mobile). This is a **documentation-only** subset —
-consistent with this repository's pre-bootstrap status, it ships no app scaffold,
-asset pipeline, or packaged icon. The `mkrate-icon-square.svg` here is the
-app-icon *source* for a future client, not a built/packaged app icon.
+Desktop, Mkrate Relay, Mkrate Mobile). This remains the canonical
+**documentation asset subset**. The disposable M1 lab includes unapproved Expo
+template images solely to exercise native generation; it has no product asset
+pipeline or approved packaged icon. The `mkrate-icon-square.svg` here is the
+app-icon *source* for a future production client, not the lab's built icon.
 
 The canonical brand sources, full guidelines, palette, license/font notes, and the
 authoritative asset manifest with SHA-256 checksums live in the **Mkrate Desktop**

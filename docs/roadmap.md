@@ -6,9 +6,9 @@ Status: **implementation in progress; disposable spike only, no production app**
 
 The documentation foundation is complete. The approved `spikes/expo-prebuild`
 lab now pins Expo SDK 57 / React Native 0.86, consumes the clean local canonical
-protocol artifact, clean-generates both native projects, autolinks an
-application-owned security boundary, and passes host/config checks. This does
-not unlock M2.
+protocol artifact, clean-generates both native projects, and passes host/config
+checks. Android autolinking/compilation is proven; Apple linkage remains blocked.
+This does not unlock M2.
 
 Acceptance criteria:
 
@@ -34,7 +34,8 @@ Completed or partially completed:
 - exploratory iOS 17 / Android 11/API 30 floors and no-telemetry M1 policy;
 - strict host models for pairing input, content-free push, ordered reconcile,
   desktop acknowledgment, no offline queue, and two-desktop namespace isolation;
-- Expo dependency/config health and static native module autolinking proven;
+- Expo dependency/config health plus Android native module autolinking and
+  release compilation proven; Apple CocoaPods/Xcode linkage remains blocked;
 - two-run same-host clean CNG source-tree determinism proven; and
 - one Android API 36 physical release APK compiled, installed, cold-launched,
   and linked the local Kotlin boundary (wiring only, debug-signed).
