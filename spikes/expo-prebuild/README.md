@@ -42,6 +42,9 @@ bun run native:release:ios     # exits BLOCKED off macOS
 
 ## Current evidence boundary
 
+The clean post-commit record is
+[`evidence/m1-native-core-linux-2026-07-27.json`](evidence/m1-native-core-linux-2026-07-27.json).
+
 Host tests currently prove only:
 
 - canonical artifact import and exact tarball/fixture/source pins;

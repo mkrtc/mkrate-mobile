@@ -65,6 +65,9 @@ this document.
 
 ## Current M1 status (2026-07-27)
 
+Host crypto evidence is recorded in
+[`m1-native-core-linux-2026-07-27.json`](../spikes/expo-prebuild/evidence/m1-native-core-linux-2026-07-27.json).
+
 - package shape, exact local digest/source pin, epoch/version, and ten fixture
   classes: **PASS**;
 - strict TypeScript and host artifact/pairing/push/reconcile/binding-isolation

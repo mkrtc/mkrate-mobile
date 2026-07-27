@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-07-27T14:48:54+03:00",
+  "scope": "host-only-native-crypto-feasibility",
+  "status": "PASS",
+  "mobileSource": {
+    "commit": "d11bb7920ad46857893fc47ef0ae28b32df770e9",
+    "treeStateBeforeAndAfter": "clean"
+  },
+  "protocolArtifact": {
+    "package": "@mkrate/relay-protocol",
+    "packageVersion": "0.1.1",
+    "protocolEpoch": "mkrate-relay/v1",
+    "protocolVersion": 1,
+    "sourceCommit": "3a6982b302a58766e3aacd2cccfb6aa9a30a6003",
+    "tarballSha256": "482dd403eff4e4bf639f03701ccf1eba7b368310b6e1682359de67207c0ab8e3",
+    "fixtureClassCount": 10,
+    "fixtureSetDigestSha256": "0ab6f84c72a3d54053dd14cc84228210478d6d2fa622b4ad5b4a5b42ac9ea551",
+    "artifactInputDigestSha256": "bd839a891186e786b8ec3030d7a838d9a7d0221b2083bafa8dde12f200b1f23b",
+    "installedFileCount": 22,
+    "installedBytesMatchTarball": true,
+    "channel": "local-prepublication-evidence-only"
+  },
+  "toolchain": {
+    "os": "Linux x86_64",
+    "bun": "1.3.14",
+    "node": "26.4.0",
+    "rustc": "1.96.1",
+    "cargo": "1.96.1",
+    "expo": "57.0.8",
+    "reactNative": "0.86.0"
+  },
+  "hostGates": {
+    "frozenInstall": "PASS",
+    "protocolArtifactVerification": "PASS",
+    "rustFormatting": "PASS",
+    "rustTests": {
+      "status": "PASS",
+      "tests": 6,
+      "failures": 0,
+      "coverage": [
+        "strict Ed25519 signing and verification",
+        "strict ZIP-215 rejection",
+        "X25519 fixture public keys and all-zero rejection",
+        "Noise XX exact messages, transcript, payloads, remote statics, and five-word SAS",
+        "Noise IK exact messages, transcript, payloads, and remote statics",
+        "ChaChaPoly route ciphertext and AAD parity",
+        "ciphertext, AAD, counter, prologue, and authenticated-message tamper rejection"
+      ]
+    },
+    "rustClippyDenyWarnings": "PASS",
+    "hostReleaseStaticLibrary": {
+      "status": "PASS",
+      "sha256": "be29ff090116ca16494d792c3d299d82e4bf6e34aa20586eb88f6a0efb478f28",
+      "reproducibilityClaim": false
+    },
+    "typescript": "PASS",
+    "hostModelTests": {
+      "status": "PASS",
+      "tests": 6,
+      "assertions": 22,
+      "failures": 0
+    },
+    "expoDoctor": {
+      "status": "PASS",
+      "checks": 20,
+      "failures": 0
+    },
+    "rustSec": {
+      "status": "PASS",
+      "cargoAuditVersion": "0.22.2",
+      "advisoriesLoaded": 1169,
+      "lockedDependenciesScanned": 68,
+      "vulnerabilitiesReported": 0,
+      "cargoLockSha256": "6325376b7e8ad835c194f1e59c6f366499e3186b114feee89c6a3697f2dab56c"
+    },
+    "cleanPrebuild": {
+      "status": "PASS",
+      "runs": 2,
+      "normalization": "none",
+      "generatedPaths": 107,
+      "generatedTreeDigestSha256": "678cdb1774b3db554a71d48f7ae7e483238064c9f8e8647430e2b182c0d427e2"
+    }
+  },
+  "architectureBoundary": {
+    "javascriptSecretOrNoiseStateApi": false,
+    "snowAndRawSplitScope": "host tests only",
+    "productionLibraryExports": [
+      "strict Ed25519 verification",
+      "all-zero-rejecting and auto-zeroizing X25519 shared secret",
+      "five-word SAS derivation"
+    ],
+    "nativeModuleCryptoProbe": "BLOCKED"
+  },
+  "independentReview": {
+    "securityCrypto": "PASS",
+    "architectureProvenanceClaims": "PASS"
+  },
+  "limitations": [
+    "No Android or iOS Rust cross-compilation or Swift/Kotlin linkage",
+    "No production-approved opaque Noise/transport handle lifecycle",
+    "Snow raw split is test-only and not an approved production transport design",
+    "No platform CSPRNG/key-generation failure evidence",
+    "No Android Keystore or iOS Keychain implementation or lifecycle evidence",
+    "No physical-device crypto, vault, minimum-API, reinstall, backup, or two-binding evidence",
+    "No production signing or signed-binary reproducibility claim",
+    "No npm publication or public provenance claim"
+  ]
+}
