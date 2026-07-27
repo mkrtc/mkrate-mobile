@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "scope": "same-host-clean-prebuild-source-only",
+  "recordedAt": "2026-07-27T22:14:00+03:00",
+  "source": {
+    "repository": "mkrtc/mkrate-mobile",
+    "commit": "4f2dca197d91266f55a9baef3018b70113031026",
+    "worktree": "clean",
+    "canonicalBrandSourceSha256": "941584a70cef656815c36e6ab48885579f8c428f6847e81edfbf5e7b970b41b6"
+  },
+  "toolchain": {
+    "bun": "1.3.14",
+    "expo": "57.0.8",
+    "reactNative": "0.86.0"
+  },
+  "result": {
+    "runs": 2,
+    "normalization": "none",
+    "generatedPaths": 107,
+    "generatedTreeDigestSha256": "239a5dacc29a6862bed3e349460462b1a03feebc78a3c9db9e0241f4cc071d07"
+  },
+  "limitations": [
+    "No native compilation",
+    "No signed-binary reproducibility claim",
+    "Linux iOS generation is static evidence only",
+    "No physical-device launcher-icon evidence"
+  ]
+}

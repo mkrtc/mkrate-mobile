@@ -73,6 +73,8 @@ Android Rust build/package evidence is recorded in
 [`m1-android-rust-jni-build-linux-2026-07-27.json`](../spikes/expo-prebuild/evidence/m1-android-rust-jni-build-linux-2026-07-27.json).
 Scoped emulator runtime evidence is recorded in
 [`m1-android-rust-jni-runtime-emulator-2026-07-27.json`](../spikes/expo-prebuild/evidence/m1-android-rust-jni-runtime-emulator-2026-07-27.json).
+The clean kraken-brand CNG rerun is recorded separately in
+[`m1-kraken-brand-cng-linux-2026-07-27.json`](../spikes/expo-prebuild/evidence/m1-kraken-brand-cng-linux-2026-07-27.json).
 
 - package shape, exact local digest/source pin, epoch/version, and ten fixture
   classes: **PASS**;
@@ -96,7 +98,8 @@ Scoped emulator runtime evidence is recorded in
   CocoaPods/Xcode discovery, parsing, compilation, and runtime linkage:
   **BLOCKED**;
 - same-host clean committed CNG generation: **PASS** (two unnormalized runs,
-  107 generated paths, current Rust/64-bit-ABI digest `e5664520712bf117d222cce95bbbb1b0997f52811d9cfd2b6b8c9f893b311cea`);
+  107 generated paths, current brand-inclusive digest `239a5dacc29a6862bed3e349460462b1a03feebc78a3c9db9e0241f4cc071d07`
+  at source commit `4f2dca197d91266f55a9baef3018b70113031026`);
 - Android API 36 baseline release wiring: **PASS** for APK compile/install/
   cold-launch and local Kotlin module linkage on one locked verified-boot
   physical device;
