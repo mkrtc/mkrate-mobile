@@ -36,8 +36,9 @@ Completed or partially completed:
   desktop acknowledgment, no offline queue, and two-desktop namespace isolation;
 - application-owned Rust host primitives/Noise vectors pass canonical tests;
 - Android native module autolinking plus arm64/x86_64 Rust JNI release packaging
-  and ELF hardening checks pass build-only; Android runtime and Apple linkage
-  remain blocked;
+  and ELF hardening checks pass; the redacted primitive probe also passes on an
+  API 36 x86_64 emulator, while physical/arm64 runtime and Apple linkage remain
+  blocked;
 - two-run same-host clean CNG source-tree determinism proven; and
 - one Android API 36 baseline release APK compiled, installed, cold-launched,
   and linked the local Kotlin boundary; the current hardened reduced-permission

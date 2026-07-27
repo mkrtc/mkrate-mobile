@@ -116,8 +116,9 @@ An application-owned Rust primitive core now cross-compiles into a minimal
 Android JNI bridge whose build-time constants come from the verified relay
 artifact and whose public JNI result is redacted. This is build-only evidence,
 not runtime or production approval. Unresolved high-impact gaps remain: there
-is no opaque native Noise state or secure vault implementation; Android runtime
-execution is unproven; the APK uses non-production debug signing; no minimum-API
+is no opaque native Noise state or secure vault implementation; only an API 36
+x86_64 emulator primitive runtime is proven, not physical/arm64 execution; the
+APK uses non-production debug signing; no minimum-API
 device, iOS Rust linkage, Keychain/Keystore lifecycle, camera, APNs/FCM,
 background, backup/reinstall, or physical cryptographic evidence exists; and
 the local protocol tarball lacks public npm provenance.

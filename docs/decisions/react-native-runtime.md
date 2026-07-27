@@ -77,7 +77,8 @@ The approved disposable lab provides:
 - clean-generated, ignored `ios/` and `android/` projects;
 - declarative config/plugin changes and an application-owned Swift/Kotlin
   security boundary; Android autolinking plus arm64/x86_64 Rust JNI release
-  packaging is proven build-only, while runtime execution remains `BLOCKED`;
+  packaging is proven and the redacted primitive probe runs on an API 36 x86_64
+  emulator; physical/arm64 runtime remains `BLOCKED`;
   the Apple podspec/module metadata is only an uncompiled input;
 - exact local consumption of the clean relay artifact from commit
   `3a6982b302a58766e3aacd2cccfb6aa9a30a6003` (`0.1.1`) without copied schemas; and

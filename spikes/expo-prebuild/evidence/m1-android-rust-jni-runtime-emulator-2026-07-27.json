@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-07-27T16:23:00+03:00",
+  "scope": "android-x86_64-emulator-rust-jni-primitive-runtime",
+  "status": "SCOPED PASS",
+  "mobileSource": {
+    "implementationCommit": "9bca6c85f01500cab07ff342cb3d84c0aeba4582",
+    "repositoryHeadAtExecution": "5e9f7ea1b44be4734a7fc41d6f26bc0c83a0cb13",
+    "treeStateBeforeAndAfter": "clean"
+  },
+  "apk": {
+    "sha256": "4e24532e4887df83d8bb10472730eb12a734bc501660069d8c0455e81d0cee92",
+    "package": "com.mkrate.spike.prebuild",
+    "abi": "x86_64",
+    "debuggable": false,
+    "signing": "non-production-debug",
+    "install": "PASS",
+    "coldLaunch": "PASS"
+  },
+  "emulator": {
+    "name": "mkrate_m1_api36_x86_64",
+    "emulatorVersion": "36.6.11",
+    "androidRelease": 16,
+    "api": 36,
+    "abi": "x86_64",
+    "systemImage": "system-images;android-36;default;x86_64",
+    "buildFingerprint": "Android/sdk_phone64_x86_64/emu64x:16/BE2A.250530.026.D1/13818094:userdebug/test-keys",
+    "acceleration": "software-only (-accel off; no /dev/kvm)",
+    "verifiedBootClaim": false
+  },
+  "runtime": {
+    "javascriptToExpoModule": "PASS",
+    "kotlinToJni": "PASS",
+    "jniLibraryLoad": "PASS",
+    "rustPrimitiveSelfTest": "PASS",
+    "uiAssertion": "PASS · Rust primitive runtime self-test",
+    "secretBytesCrossJavaScript": false,
+    "combinedCryptoNoiseProbe": "BLOCKED",
+    "secureVaultProbe": "BLOCKED",
+    "blockedUiAssertion": "BLOCKED · Noise handles and vault not release-proven"
+  },
+  "logReview": {
+    "appPidCaptured": true,
+    "fatalException": false,
+    "unsatisfiedLinkError": false,
+    "dlopenFailure": false,
+    "rustPanic": false,
+    "canonicalPrivateSeedMarkers": false,
+    "canonicalNoisePayloadMarkers": false
+  },
+  "artifacts": {
+    "screenshot": "m1-rust-jni-emulator-2.png (session evidence storage)",
+    "uiAutomatorXml": "m1-rust-jni-emulator-window-2.xml (session evidence storage)",
+    "appLog": "m1-rust-jni-emulator-app-final.log (session evidence storage)",
+    "packageDump": "m1-rust-jni-emulator-package.txt (session evidence storage)",
+    "emulatorProperties": "m1-rust-jni-emulator-properties.txt (session evidence storage)"
+  },
+  "observations": [
+    "Software emulation was extremely slow without KVM.",
+    "A System UI not-responding dialog appeared during startup; selecting Wait allowed Android and the app to finish. No application crash marker was observed.",
+    "The emulator was stopped immediately after evidence collection."
+  ],
+  "limitations": [
+    "Emulator evidence is not physical-device evidence.",
+    "API 36 does not cover the provisional minimum API 30.",
+    "The system image is userdebug/test-keys and cannot establish production device security properties.",
+    "Only the redacted primitive self-test executed; opaque Noise handles and transport state remain unimplemented.",
+    "No Android Keystore, reinstall, backup, lock-state, or two-binding isolation evidence.",
+    "No iOS linkage or runtime evidence.",
+    "No production signing, binary reproducibility, or release-readiness claim."
+  ]
+}

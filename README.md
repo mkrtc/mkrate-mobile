@@ -15,8 +15,9 @@ move that authority into a hosted Mkrate service.
 The approved [`spikes/expo-prebuild`](spikes/expo-prebuild/README.md) lab pins
 Expo SDK 57 / React Native 0.86, an exact clean local relay-protocol artifact,
 and an application-owned Rust/Swift/Kotlin boundary. Host conformance and
-Android arm64/x86_64 Rust JNI release packaging pass, but JNI runtime execution,
-opaque Noise state, secure vault, camera/SAS, lifecycle WebSocket, push delivery,
+Android arm64/x86_64 Rust JNI release packaging and an API 36 x86_64 emulator
+primitive runtime probe pass, but physical/arm64 execution, opaque Noise state,
+secure vault, camera/SAS, lifecycle WebSocket, push delivery,
 iOS, minimum-OS, signing, and physical-device security evidence remain blocked
 or incomplete.
 

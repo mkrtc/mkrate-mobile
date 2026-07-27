@@ -21,8 +21,9 @@ No production crypto/Noise or secure-vault implementation is selected. The
 M1 lab now contains an application-owned Rust feasibility core plus a
 Swift/Kotlin boundary that exposes only capabilities and redacted
 `PASS`/`FAIL`/`BLOCKED` probe results. Rust primitives now cross-compile and
-package behind a minimal Android JNI boundary, but device runtime execution,
-opaque Noise state, and secure vaults remain unproven. The combined
+package behind a minimal Android JNI boundary. The redacted primitive probe
+passes on an API 36 x86_64 emulator, but physical/arm64 runtime, opaque Noise
+state, and secure vaults remain unproven. The combined
 crypto/Noise and vault probes therefore remain `BLOCKED`.
 
 ## Canonical inputs
@@ -39,8 +40,8 @@ with ten-class fixture digest
 The neutral bundle now includes exact signed transcript payload bytes, strict
 ZIP-215 rejection material, XX/IK prologue/payload vectors, and exact IK route
 AAD bytes so native code need not re-author canonical encoders.
-This is prepublication package evidence only. Public npm provenance and native
-platform runtime conformance remain blocked.
+This is prepublication package evidence only. Public npm provenance and full
+native platform runtime conformance remain blocked.
 
 ## Required fixture classes
 
@@ -70,6 +71,8 @@ Host crypto evidence is recorded in
 [`m1-native-core-linux-2026-07-27.json`](../spikes/expo-prebuild/evidence/m1-native-core-linux-2026-07-27.json).
 Android Rust build/package evidence is recorded in
 [`m1-android-rust-jni-build-linux-2026-07-27.json`](../spikes/expo-prebuild/evidence/m1-android-rust-jni-build-linux-2026-07-27.json).
+Scoped emulator runtime evidence is recorded in
+[`m1-android-rust-jni-runtime-emulator-2026-07-27.json`](../spikes/expo-prebuild/evidence/m1-android-rust-jni-runtime-emulator-2026-07-27.json).
 
 - package shape, exact local digest/source pin, epoch/version, and ten fixture
   classes: **PASS**;
@@ -85,7 +88,10 @@ Android Rust build/package evidence is recorded in
 - Android Rust/JNI cross-compilation and release packaging: **PASS** for
   arm64-v8a and x86_64 build wiring only; both APK-contained ELFs expose only
   the redacted probe entry point, use RELRO/BIND_NOW/non-executable stacks, and
-  depend only on `libc.so`/`libdl.so`; runtime execution remains **BLOCKED**;
+  depend only on `libc.so`/`libdl.so`;
+- Android API 36 x86_64 emulator runtime for the exact redacted
+  JavaScript→Kotlin→JNI→Rust primitive probe: **PASS**; software-only emulator,
+  userdebug/test-keys, and not physical/minimum-API evidence;
 - Apple podspec/module metadata and clean-generated project inputs: present, but
   CocoaPods/Xcode discovery, parsing, compilation, and runtime linkage:
   **BLOCKED**;

@@ -46,7 +46,8 @@ bun run native:release:ios     # exits BLOCKED off macOS
 Clean post-commit records:
 
 - [`evidence/m1-native-core-linux-2026-07-27.json`](evidence/m1-native-core-linux-2026-07-27.json) — host crypto/Noise feasibility;
-- [`evidence/m1-android-rust-jni-build-linux-2026-07-27.json`](evidence/m1-android-rust-jni-build-linux-2026-07-27.json) — Android build/package/static artifact only.
+- [`evidence/m1-android-rust-jni-build-linux-2026-07-27.json`](evidence/m1-android-rust-jni-build-linux-2026-07-27.json) — Android build/package/static artifact only;
+- [`evidence/m1-android-rust-jni-runtime-emulator-2026-07-27.json`](evidence/m1-android-rust-jni-runtime-emulator-2026-07-27.json) — API 36 x86_64 emulator primitive runtime only.
 
 Host tests currently prove only:
 
@@ -61,10 +62,10 @@ Host tests currently prove only:
 - X25519 fixture public-key parity and fail-closed all-zero shared-secret rejection;
 - exact BLAKE2b Noise XX/IK message, transcript, remote-static, payload, and five-word SAS parity.
 
-The Rust core is application-owned feasibility code and is not audited or production approved. A tiny Android JNI bridge now cross-compiles for both supported 64-bit ABIs and returns only a redacted primitive self-test success code; canonical constants are generated from the verified relay artifact at build time. No key, message, signature, or Noise state crosses JNI or JavaScript. Runtime execution on Android, all Apple linkage, opaque Noise handles, secure vaults, and device lifecycle evidence remain `BLOCKED`. Route transport parity still uses test-only zeroized raw split keys and is not an approved production transport design.
+The Rust core is application-owned feasibility code and is not audited or production approved. A tiny Android JNI bridge now cross-compiles for both supported 64-bit ABIs and returns only a redacted primitive self-test success code; canonical constants are generated from the verified relay artifact at build time. No key, message, signature, or Noise state crosses JNI or JavaScript. The redacted primitive probe executes successfully on an API 36 x86_64 emulator. Physical/arm64 execution, all Apple linkage, opaque Noise handles, secure vaults, and device lifecycle evidence remain `BLOCKED`. Route transport parity still uses test-only zeroized raw split keys and is not an approved production transport design.
 
 ## Current Linux / Android evidence
 
 A checksum-verified Android command-line toolset and isolated user-local SDK now provide platform/build-tools 36, NDK 27.1.12297006, CMake 3.22.1, and JDK 17. A baseline release APK compiled, installed, and cold-launched on a locked verified-boot Samsung API 36 physical device; the Kotlin module linked and returned intentionally blocked security capabilities. A later hardened APK reduced permissions to Internet plus the app-private dynamic-receiver permission and passed release artifact assertions, but the phone disconnected before that exact APK could be installed. Both APKs use non-production debug signing.
 
-The current build-only release APK is restricted to `arm64-v8a`/`x86_64`, is non-debuggable, retains only Internet plus the app-private receiver permission, and contains hardened Rust JNI ELFs with the expected export and only `libc.so`/`libdl.so` dependencies. This still does not execute the probe. Minimum API 30, Android runtime crypto/Noise/vault/camera/push/background behavior, reinstall/backup, production signing, and binary reproducibility remain BLOCKED. iOS pods/Xcode/Rust linkage/signing/Keychain/APNs/camera/device evidence still requires macOS and devices.
+The current build-only release APK is restricted to `arm64-v8a`/`x86_64`, is non-debuggable, retains only Internet plus the app-private receiver permission, and contains hardened Rust JNI ELFs with the expected export and only `libc.so`/`libdl.so` dependencies. The primitive probe now executes on a software-only API 36 x86_64 emulator, but this is not physical-device or arm64 evidence. Minimum API 30, Android Noise/vault/camera/push/background behavior, reinstall/backup, production signing, and binary reproducibility remain BLOCKED. iOS pods/Xcode/Rust linkage/signing/Keychain/APNs/camera/device evidence still requires macOS and devices.
