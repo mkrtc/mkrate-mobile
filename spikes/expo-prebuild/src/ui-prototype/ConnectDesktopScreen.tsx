@@ -5,9 +5,10 @@ import { type PrototypePalette, usePrototypeTheme } from './theme';
 
 type ConnectDesktopScreenProps = {
   onScanQr: () => void;
+  onEnterManualCode: () => void;
 };
 
-export default function ConnectDesktopScreen({ onScanQr }: ConnectDesktopScreenProps) {
+export default function ConnectDesktopScreen({ onScanQr, onEnterManualCode }: ConnectDesktopScreenProps) {
   const { colors, scheme } = usePrototypeTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -97,9 +98,9 @@ export default function ConnectDesktopScreen({ onScanQr }: ConnectDesktopScreenP
           </Pressable>
 
           <Pressable
-            accessibilityHint="Opens manual code entry in a later prototype step"
+            accessibilityHint="Opens manual connection code entry"
             accessibilityRole="button"
-            onPress={() => undefined}
+            onPress={onEnterManualCode}
             style={({ pressed }) => [styles.secondaryButton, pressed && styles.secondaryPressed]}
           >
             <Text style={styles.secondaryButtonText}>Enter code manually</Text>
