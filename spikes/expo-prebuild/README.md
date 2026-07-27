@@ -43,8 +43,10 @@ bun run native:release:ios     # exits BLOCKED off macOS
 
 ## Current evidence boundary
 
-The clean post-commit record is
-[`evidence/m1-native-core-linux-2026-07-27.json`](evidence/m1-native-core-linux-2026-07-27.json).
+Clean post-commit records:
+
+- [`evidence/m1-native-core-linux-2026-07-27.json`](evidence/m1-native-core-linux-2026-07-27.json) — host crypto/Noise feasibility;
+- [`evidence/m1-android-rust-jni-build-linux-2026-07-27.json`](evidence/m1-android-rust-jni-build-linux-2026-07-27.json) — Android build/package/static artifact only.
 
 Host tests currently prove only:
 

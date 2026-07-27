@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-07-27T14:13:00+03:00",
+  "scope": "android-release-build-package-static-artifact",
+  "status": "PASS",
+  "runtimeStatus": "BLOCKED",
+  "mobileSource": {
+    "commit": "9bca6c85f01500cab07ff342cb3d84c0aeba4582",
+    "treeStateBeforeAndAfter": "clean"
+  },
+  "protocolArtifact": {
+    "package": "@mkrate/relay-protocol",
+    "packageVersion": "0.1.1",
+    "protocolEpoch": "mkrate-relay/v1",
+    "protocolVersion": 1,
+    "sourceCommit": "3a6982b302a58766e3aacd2cccfb6aa9a30a6003",
+    "tarballSha256": "482dd403eff4e4bf639f03701ccf1eba7b368310b6e1682359de67207c0ab8e3",
+    "fixtureSetDigestSha256": "0ab6f84c72a3d54053dd14cc84228210478d6d2fa622b4ad5b4a5b42ac9ea551",
+    "artifactInputDigestSha256": "bd839a891186e786b8ec3030d7a838d9a7d0221b2083bafa8dde12f200b1f23b",
+    "installedBytesMatchTarball": true,
+    "channel": "local-prepublication-evidence-only"
+  },
+  "toolchain": {
+    "os": "Linux x86_64",
+    "bun": "1.3.14",
+    "node": "26.4.0",
+    "java": "17.0.19",
+    "rustc": "1.96.1",
+    "cargo": "1.96.1",
+    "androidSdk": 36,
+    "androidBuildTools": "36.0.0",
+    "androidNdk": "27.1.12297006",
+    "androidRustTargets": [
+      "aarch64-linux-android",
+      "x86_64-linux-android"
+    ]
+  },
+  "hostGates": {
+    "frozenInstall": "PASS",
+    "protocolArtifactVerification": "PASS",
+    "rustWorkspace": {
+      "format": "PASS",
+      "tests": 7,
+      "failures": 0,
+      "clippyDenyWarnings": "PASS",
+      "releaseBuild": "PASS"
+    },
+    "typescript": "PASS",
+    "hostModelTests": {
+      "tests": 6,
+      "assertions": 22,
+      "failures": 0
+    },
+    "expoDoctor": {
+      "checks": 20,
+      "failures": 0
+    },
+    "rustSec": {
+      "cargoAuditVersion": "0.22.2",
+      "advisoriesLoaded": 1169,
+      "lockedDependenciesScanned": 69,
+      "vulnerabilitiesReported": 0,
+      "cargoLockSha256": "60310588d8ea2201307a5ff2135b37d0ffda5bcff0cdb597af86b599ee46759a"
+    },
+    "cleanPrebuild": {
+      "runs": 2,
+      "normalization": "none",
+      "generatedPaths": 107,
+      "generatedTreeDigestSha256": "e5664520712bf117d222cce95bbbb1b0997f52811d9cfd2b6b8c9f893b311cea"
+    }
+  },
+  "androidArtifact": {
+    "apkSha256": "4e24532e4887df83d8bb10472730eb12a734bc501660069d8c0455e81d0cee92",
+    "preservedBuildOnlyArtifact": "mkrate-m1-rust-jni-build-only.apk (session evidence storage)",
+    "package": "com.mkrate.spike.prebuild",
+    "minSdk": 30,
+    "targetSdk": 36,
+    "debuggable": false,
+    "signing": "non-production-debug",
+    "permissions": [
+      "android.permission.INTERNET",
+      "com.mkrate.spike.prebuild.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "supportedAbis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "rustJniLibraries": {
+      "arm64-v8a": {
+        "sha256": "a233017a9f62dfd108e6766e2d43c9ba4f9f5176bd63e56098823de45c874a87",
+        "jniProbeExported": true,
+        "nonExecutableStack": true,
+        "relro": true,
+        "bindNow": true,
+        "needed": ["libc.so", "libdl.so"]
+      },
+      "x86_64": {
+        "sha256": "c80769759668046c97a9cc5c7cafa66fb866e77c7327e9b8825990d2bac6ffbd",
+        "jniProbeExported": true,
+        "nonExecutableStack": true,
+        "relro": true,
+        "bindNow": true,
+        "needed": ["libc.so", "libdl.so"]
+      }
+    }
+  },
+  "boundary": {
+    "canonicalConstantsGeneratedAtBuildTime": true,
+    "fixturePrivateSeedsArePublicTestOnly": true,
+    "jniInputs": "none",
+    "jniOutput": "redacted 1-or-0 success code",
+    "javascriptSecretOrNoiseStateApi": false,
+    "ed25519SigningKeyZeroizationFeatureExplicit": true,
+    "combinedCryptoNoiseProbe": "BLOCKED",
+    "secureVaultProbe": "BLOCKED"
+  },
+  "independentReview": {
+    "androidJniSecurityBuildScope": "SCOPED PASS",
+    "gradleToolchainPackaging": "PASS"
+  },
+  "limitations": [
+    "APK was not installed or executed on a device or emulator",
+    "Rust JNI load and primitive self-test runtime result are unproven",
+    "Public test-only private seeds are embedded solely for the disposable M1 self-test and are not production credentials",
+    "No opaque production Noise handle or transport-state implementation",
+    "No Android Keystore or iOS Keychain implementation",
+    "No platform CSPRNG or key-generation failure evidence",
+    "No minimum API 30 physical-device evidence",
+    "No iOS Rust/CocoaPods/Xcode linkage",
+    "No production signing or signed-binary reproducibility claim",
+    "No npm publication or public provenance claim"
+  ]
+}

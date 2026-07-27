@@ -68,6 +68,8 @@ this document.
 
 Host crypto evidence is recorded in
 [`m1-native-core-linux-2026-07-27.json`](../spikes/expo-prebuild/evidence/m1-native-core-linux-2026-07-27.json).
+Android Rust build/package evidence is recorded in
+[`m1-android-rust-jni-build-linux-2026-07-27.json`](../spikes/expo-prebuild/evidence/m1-android-rust-jni-build-linux-2026-07-27.json).
 
 - package shape, exact local digest/source pin, epoch/version, and ten fixture
   classes: **PASS**;
@@ -88,7 +90,7 @@ Host crypto evidence is recorded in
   CocoaPods/Xcode discovery, parsing, compilation, and runtime linkage:
   **BLOCKED**;
 - same-host clean committed CNG generation: **PASS** (two unnormalized runs,
-  107 generated paths, current hardened digest `678cdb1774b3db554a71d48f7ae7e483238064c9f8e8647430e2b182c0d427e2`);
+  107 generated paths, current Rust/64-bit-ABI digest `e5664520712bf117d222cce95bbbb1b0997f52811d9cfd2b6b8c9f893b311cea`);
 - Android API 36 baseline release wiring: **PASS** for APK compile/install/
   cold-launch and local Kotlin module linkage on one locked verified-boot
   physical device;
