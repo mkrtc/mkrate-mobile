@@ -49,3 +49,4 @@ evidence/local/
 modules/**/android/build/
 modules/**/ios/build/
 modules/**/target/
+native-core/target/

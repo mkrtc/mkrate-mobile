@@ -79,7 +79,7 @@ The approved disposable lab provides:
   security boundary; Android autolinking/compilation is proven, while the Apple
   podspec/module metadata is only an uncompiled input and remains `BLOCKED`;
 - exact local consumption of the clean relay artifact from commit
-  `a2382beb1513cbd2808c6c91f99a7a96b0fd879d` without copied schemas; and
+  `3a6982b302a58766e3aacd2cccfb6aa9a30a6003` (`0.1.1`) without copied schemas; and
 - passing package, TypeScript, host model, dependency, Expo config, and Expo
   Doctor checks;
 - byte-stable same-host clean generation across two committed-source runs; and

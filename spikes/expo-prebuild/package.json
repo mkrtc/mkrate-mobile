@@ -17,15 +17,16 @@
     "test": "bun test src scripts",
     "toolchain:check": "node scripts/check-toolchain.mjs",
     "protocol:verify": "node scripts/verify-protocol-artifact.mjs",
+    "native-core:verify": "cargo fmt --manifest-path native-core/Cargo.toml -- --check && cargo test --locked --manifest-path native-core/Cargo.toml && cargo clippy --locked --manifest-path native-core/Cargo.toml --all-targets -- -D warnings && cargo build --locked --release --manifest-path native-core/Cargo.toml",
     "expo:check": "expo install --check && expo-doctor",
     "prebuild": "expo prebuild --clean --no-install --platform all",
     "prebuild:compare": "node scripts/compare-prebuild.mjs",
-    "verify": "bun run toolchain:check && bun run protocol:verify && bun run typecheck && bun run test && bun run expo:check",
-    "native:release:android": "node scripts/run-native-gate.mjs android",
-    "native:release:ios": "node scripts/run-native-gate.mjs ios"
+    "verify": "bun run toolchain:check && bun run protocol:verify && bun run native-core:verify && bun run typecheck && bun run test && bun run expo:check",
+    "native:release:android": "bun run verify && node scripts/run-native-gate.mjs android",
+    "native:release:ios": "bun run verify && node scripts/run-native-gate.mjs ios"
   },
   "dependencies": {
-    "@mkrate/relay-protocol": "file:vendor/mkrate-relay-protocol-0.1.0.tgz",
+    "@mkrate/relay-protocol": "file:vendor/mkrate-relay-protocol-0.1.1.tgz",
     "expo": "57.0.8",
     "expo-build-properties": "57.0.7",
     "expo-status-bar": "57.0.1",

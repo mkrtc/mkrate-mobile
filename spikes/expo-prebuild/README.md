@@ -8,9 +8,10 @@ This directory is a disposable native evidence lab. It is **not** the production
 - React Native `0.86.0`
 - React `19.2.3`
 - Bun `1.3.14`
+- Rust/Cargo `1.96.1`
 - exploratory floors: iOS 17 and Android 11 / API 30
 - compile/target Android SDK 36
-- local prepublication `@mkrate/relay-protocol` artifact from relay commit `a2382beb1513cbd2808c6c91f99a7a96b0fd879d`
+- local prepublication `@mkrate/relay-protocol@0.1.1` artifact from relay commit `3a6982b302a58766e3aacd2cccfb6aa9a30a6003`
 
 The protocol pin is recorded in `protocol-artifact.lock.json`. The vendored `.tgz` is an exact immutable artifact, not copied source and not approved npm provenance. Expo template attribution is retained in `EXPO_TEMPLATE_LICENSE` and the local module template attribution in `EXPO_MODULE_TEMPLATE_LICENSE`; Mkrate changes remain Apache-2.0 under the repository license.
 
@@ -37,7 +38,7 @@ bun run native:release:android # exits BLOCKED when SDK/device evidence is absen
 bun run native:release:ios     # exits BLOCKED off macOS
 ```
 
-`verify` covers package integrity, protocol epoch/version and ten fixture classes, strict TypeScript, host probe tests, dependency alignment, and Expo Doctor. It does not compile native release binaries.
+`verify` covers package integrity, protocol epoch/version and ten fixture classes, locked Rust formatting/tests/Clippy, strict TypeScript, host probe tests, dependency alignment, and Expo Doctor. It does not compile or link the Rust core into native release binaries.
 
 ## Current evidence boundary
 
@@ -49,9 +50,12 @@ Host tests currently prove only:
 - foreground reconnect/reconcile and ordered-gap behavior;
 - desktop-authoritative delivery acknowledgment;
 - no offline command queue;
-- namespace separation across two desktops for one device.
+- namespace separation across two desktops for one device;
+- host-compiled Rust strict Ed25519 signing/verification and strict ZIP-215 rejection;
+- X25519 fixture public-key parity and fail-closed all-zero shared-secret rejection;
+- exact BLAKE2b Noise XX/IK message, transcript, remote-static, payload, and five-word SAS parity.
 
-The local Swift/Kotlin module is deliberately a fail-closed boundary. It reports crypto/Noise and secure-vault probes as `BLOCKED` until an application-owned implementation passes canonical native release fixtures and physical-device lifecycle tests.
+The Rust core is application-owned feasibility code with no JavaScript API, but it is not yet linked through Swift/Kotlin and is not audited or production approved. Route transport ciphertext/AAD host parity now passes through test-only zeroized split keys; opaque production transport state, native handle lifetime, release-mode platform compilation, secure vaults, and device lifecycle evidence remain `BLOCKED`. The local Swift/Kotlin module therefore continues to report crypto/Noise and secure-vault probes as `BLOCKED`.
 
 ## Current Linux / Android evidence
 

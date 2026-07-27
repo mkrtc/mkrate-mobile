@@ -18,9 +18,11 @@ This gate applies to any chosen:
   protocol behavior.
 
 No production crypto/Noise or secure-vault implementation is selected. The
-M1 lab contains only an application-owned Swift/Kotlin boundary that exposes
-capabilities and redacted `PASS`/`FAIL`/`BLOCKED` probe results; it deliberately
-returns `BLOCKED` for unimplemented native security work.
+M1 lab now contains an application-owned Rust feasibility core plus a
+Swift/Kotlin boundary that exposes only capabilities and redacted
+`PASS`/`FAIL`/`BLOCKED` probe results. Rust passes host conformance but is not
+yet platform-linked, so the native boundary deliberately continues to return
+`BLOCKED` for crypto/Noise and secure-vault probes.
 
 ## Canonical inputs
 
@@ -29,10 +31,13 @@ encoders, transcript definitions, security limits, safe ranges, and fixtures.
 The client MUST consume a separately approved, version-pinned distribution
 artifact. It MUST NOT copy schemas or fixture logic into this repository.
 The M1 lab consumes an exact clean local tarball from relay commit
-`a2382beb1513cbd2808c6c91f99a7a96b0fd879d`, SHA-256
-`595a1f2596b940cdad2ab7120a657478a826103728a130ddefe985f45a859465`,
+`3a6982b302a58766e3aacd2cccfb6aa9a30a6003`, package `0.1.1`, SHA-256
+`482dd403eff4e4bf639f03701ccf1eba7b368310b6e1682359de67207c0ab8e3`,
 with ten-class fixture digest
-`e3fa1f97ba91eda08af8e10e7d122eabea75f29b5b83c17789a3815a918929dd`.
+`0ab6f84c72a3d54053dd14cc84228210478d6d2fa622b4ad5b4a5b42ac9ea551`.
+The neutral bundle now includes exact signed transcript payload bytes, strict
+ZIP-215 rejection material, XX/IK prologue/payload vectors, and exact IK route
+AAD bytes so native code need not re-author canonical encoders.
 This is prepublication package/host evidence only. Public npm provenance and
 native release execution remain blocked.
 
@@ -64,6 +69,11 @@ this document.
   classes: **PASS**;
 - strict TypeScript and host artifact/pairing/push/reconcile/binding-isolation
   models: **PASS** (6 tests / 20 assertions);
+- locked Rust 1.96.1 host conformance for strict Ed25519/ZIP-215 rejection,
+  all-zero-rejecting X25519, exact BLAKE2b Noise XX/IK messages/transcripts/
+  remote statics/payloads, five-word SAS, and route ChaChaPoly ciphertext/AAD
+  including tamper rejection: **PASS** (6 tests); test-only raw split is not an
+  approved production transport-state design or platform release linkage;
 - Expo SDK dependency/config health: **PASS** (20/20 Expo Doctor);
 - Android native module autolinking and release compilation: **PASS** for
   wiring only;
@@ -82,8 +92,8 @@ this document.
 - Android minimum API 30 and all crypto/vault/camera/push/lifecycle device
   evidence: **BLOCKED**;
 - iOS build/device evidence: **BLOCKED** off macOS; and
-- every mandatory crypto/vault/camera/lifecycle/push/release/device probe:
-  **BLOCKED**, never replaced by a JavaScript PASS.
+- every mandatory platform crypto/vault/camera/lifecycle/push/release/device
+  probe: **BLOCKED**; host Rust feasibility is explicitly not a substitute.
 
 ## Native/platform acceptance matrix
 

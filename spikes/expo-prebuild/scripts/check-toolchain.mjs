@@ -13,6 +13,11 @@ if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 13)) {
   throw new Error(`Node >=22.13 required, found ${process.versions.node}`);
 }
 
+const rustcVersion = spawnSync('rustc', ['--version'], { encoding: 'utf8' }).stdout.trim();
+const cargoVersion = spawnSync('cargo', ['--version'], { encoding: 'utf8' }).stdout.trim();
+if (!rustcVersion.startsWith('rustc 1.96.1 ')) throw new Error(`Rust 1.96.1 required, found ${rustcVersion || 'unknown'}`);
+if (!cargoVersion.startsWith('cargo 1.96.1 ')) throw new Error(`Cargo 1.96.1 required, found ${cargoVersion || 'unknown'}`);
+
 const javaHome = process.env.JAVA_HOME;
 const javac = javaHome ? resolve(javaHome, 'bin/javac') : 'javac';
 const javacResult = spawnSync(javac, ['-version'], { encoding: 'utf8', env: { ...process.env, PATH: javaHome ? `${resolve(javaHome, 'bin')}${delimiter}${process.env.PATH}` : process.env.PATH } });
@@ -26,6 +31,8 @@ console.log(JSON.stringify({
   node: process.versions.node,
   expo: packageJson.dependencies.expo,
   reactNative: packageJson.dependencies['react-native'],
+  rust: rustcVersion,
+  cargo: cargoVersion,
   java17: javacResult.status === 0 && /17\./u.test(`${javacResult.stdout}${javacResult.stderr}`),
   androidSdk36: androidPlatformReady,
   androidBuildTools36: androidBuildToolsReady,
