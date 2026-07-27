@@ -71,10 +71,14 @@ this document.
   CocoaPods/Xcode discovery, parsing, compilation, and runtime linkage:
   **BLOCKED**;
 - same-host clean committed CNG generation: **PASS** (two unnormalized runs,
-  107 generated paths, digest `4b7649465a7ce46066de5e7db8c2d524a130837ec904bef997e896232b482f5d`);
-- Android API 36 release wiring: **PASS** for APK compile/install/cold-launch and
-  local Kotlin module linkage on one locked verified-boot physical device;
-  signing is non-production and no mandatory security behavior passed;
+  107 generated paths, current hardened digest `678cdb1774b3db554a71d48f7ae7e483238064c9f8e8647430e2b182c0d427e2`);
+- Android API 36 baseline release wiring: **PASS** for APK compile/install/
+  cold-launch and local Kotlin module linkage on one locked verified-boot
+  physical device;
+- hardened reduced-permission Android release: **PASS** for build/metadata/
+  non-debuggable/signature/permission assertions, but physical install of this
+  exact APK is **BLOCKED** after the device disconnected;
+- signing is non-production and no mandatory security behavior passed;
 - Android minimum API 30 and all crypto/vault/camera/push/lifecycle device
   evidence: **BLOCKED**;
 - iOS build/device evidence: **BLOCKED** off macOS; and

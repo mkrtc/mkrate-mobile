@@ -37,8 +37,10 @@ Completed or partially completed:
 - Expo dependency/config health plus Android native module autolinking and
   release compilation proven; Apple CocoaPods/Xcode linkage remains blocked;
 - two-run same-host clean CNG source-tree determinism proven; and
-- one Android API 36 physical release APK compiled, installed, cold-launched,
-  and linked the local Kotlin boundary (wiring only, debug-signed).
+- one Android API 36 baseline release APK compiled, installed, cold-launched,
+  and linked the local Kotlin boundary; the current hardened reduced-permission
+  APK passes build assertions but still needs physical installation (wiring
+  only, debug-signed).
 
 Still required:
 

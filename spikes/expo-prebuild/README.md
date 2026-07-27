@@ -55,6 +55,6 @@ The local Swift/Kotlin module is deliberately a fail-closed boundary. It reports
 
 ## Current Linux / Android evidence
 
-A checksum-verified Android command-line toolset and isolated user-local SDK now provide platform/build-tools 36, NDK 27.1.12297006, CMake 3.22.1, and JDK 17. A release APK compiled, installed, and cold-launched on a locked verified-boot Samsung API 36 physical device; the Kotlin module linked and returned the intentionally blocked security capabilities. The APK used non-production debug signing.
+A checksum-verified Android command-line toolset and isolated user-local SDK now provide platform/build-tools 36, NDK 27.1.12297006, CMake 3.22.1, and JDK 17. A baseline release APK compiled, installed, and cold-launched on a locked verified-boot Samsung API 36 physical device; the Kotlin module linked and returned intentionally blocked security capabilities. A later hardened APK reduced permissions to Internet plus the app-private dynamic-receiver permission and passed release artifact assertions, but the phone disconnected before that exact APK could be installed. Both APKs use non-production debug signing.
 
 This is release-wiring evidence only. Minimum API 30, crypto/vault/camera/push/background behavior, reinstall/backup, production signing, and binary reproducibility remain BLOCKED. iOS pods/Xcode/signing/Keychain/APNs/camera/device evidence still requires macOS and devices.

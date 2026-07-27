@@ -7,7 +7,7 @@ import {
 } from '@mkrate/relay-protocol';
 import { CONFORMANCE_INPUTS } from '@mkrate/relay-protocol/fixtures';
 import manifest from '@mkrate/relay-protocol/conformance/manifest.json';
-import evidence from '../../evidence/m1-linux-android-api36-2026-07-27.json';
+import evidence from '../../evidence/m1-hardening-linux-2026-07-27.json';
 import { bindingStorageNamespace } from './bindingScope';
 import { artifactEvidence, probeMatrix } from './matrix';
 import { validateManualPairingCode, validateQrPairingInput } from './pairing';

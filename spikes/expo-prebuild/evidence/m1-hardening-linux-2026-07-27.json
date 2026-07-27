@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-07-27",
+  "evidenceScope": "M1 artifact-binding-host-clean-generation-and-android-build-wiring-only",
+  "testedMobileSourceCommit": "bb0ba09a4da2eb63f663276f4c38bf2cc37291a8",
+  "supersedesForCurrentSource": "m1-linux-android-api36-2026-07-27.json",
+  "protocolArtifact": {
+    "sourceCommit": "a2382beb1513cbd2808c6c91f99a7a96b0fd879d",
+    "packageVersion": "0.1.0",
+    "tarballSha256": "595a1f2596b940cdad2ab7120a657478a826103728a130ddefe985f45a859465",
+    "fixtureSetDigestSha256": "e3fa1f97ba91eda08af8e10e7d122eabea75f29b5b83c17789a3815a918929dd",
+    "installedFileCount": 22,
+    "installedTreeMatchesVerifiedTarball": true,
+    "fixtureSha256SumsVerified": true,
+    "consumerInstallHooksAbsent": true,
+    "sourceExportsAbsent": true,
+    "channelStatus": "local-prepublication-evidence-only"
+  },
+  "host": {
+    "os": "linux-x64",
+    "bun": "1.3.14",
+    "node": "26.4.0",
+    "java": "17.0.19",
+    "typescript": "PASS",
+    "hostTests": {
+      "passed": 6,
+      "failed": 0,
+      "assertions": 20
+    },
+    "expoDoctor": {
+      "passed": 20,
+      "failed": 0
+    },
+    "cleanPrebuild": {
+      "status": "PASS",
+      "runs": 2,
+      "generatedPaths": 107,
+      "generatedTreeDigestSha256": "678cdb1774b3db554a71d48f7ae7e483238064c9f8e8647430e2b182c0d427e2",
+      "normalization": "none",
+      "limitations": [
+        "Same-host source-tree determinism only",
+        "Apple CocoaPods/Xcode discovery and compilation remain blocked",
+        "No signed-binary reproducibility claim"
+      ]
+    }
+  },
+  "androidReleaseBuildWiring": {
+    "status": "PASS",
+    "scope": "release-apk-build-and-assertions-only",
+    "physicalDeviceInstallRequested": false,
+    "minSdk": 30,
+    "compileSdk": 36,
+    "targetSdk": 36,
+    "apkSha256": "9961fcc56a6e5cdcb790408d75fe238cb943fcbf6c948437b824938371dda060",
+    "debuggable": false,
+    "signing": "non-production-debug",
+    "permissions": [
+      "android.permission.INTERNET",
+      "com.mkrate.spike.prebuild.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "forbiddenPermissionsPresent": false,
+    "priorPhysicalDeviceEvidence": {
+      "sourceEvidence": "m1-linux-android-api36-2026-07-27.json",
+      "device": "Samsung SM-S931B / Android 16 / API 36 / arm64-v8a",
+      "status": "PASS for compile-install-cold-launch-module-link only"
+    }
+  },
+  "blocked": [
+    "Native Ed25519/X25519/Noise XX/IK implementation and release fixtures",
+    "Android secure vault and minimum API 30 physical-device evidence",
+    "Camera/SAS, push and background lifecycle native probes",
+    "Physical-device install of the reduced-permission hardened APK",
+    "Production signing and signed-binary reproducibility",
+    "Apple CocoaPods/Xcode linkage, iOS build and all iOS device evidence",
+    "Public npm protocol publication and provenance"
+  ]
+}

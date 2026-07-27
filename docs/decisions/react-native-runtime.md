@@ -83,8 +83,10 @@ The approved disposable lab provides:
 - passing package, TypeScript, host model, dependency, Expo config, and Expo
   Doctor checks;
 - byte-stable same-host clean generation across two committed-source runs; and
-- Android API 36 physical-device release APK compile/install/cold-launch with
-  the application-owned Kotlin module linked (non-production debug signing).
+- Android API 36 baseline physical-device release APK compile/install/cold-
+  launch with the Kotlin module linked, plus a later hardened reduced-permission
+  release build with artifact assertions (non-production debug signing; exact
+  hardened APK physical install still pending).
 
 This evidence is package/host/static-generation/release-wiring scope only. Native crypto/Noise,
 secure vault, camera/SAS UX, lifecycle WebSocket, APNs/FCM, native release
