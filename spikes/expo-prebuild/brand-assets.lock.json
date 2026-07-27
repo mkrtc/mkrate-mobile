@@ -1,0 +1,22 @@
+{
+  "identity": "approved Mkrate kraken logo",
+  "generated": "2026-07-27",
+  "canonicalSource": "../../docs/assets/mkrate-icon-1024.png",
+  "canonicalSha256": "941584a70cef656815c36e6ab48885579f8c428f6847e81edfbf5e7b970b41b6",
+  "adaptiveBackgroundColor": "#0A0F1F",
+  "files": {
+    "../../docs/assets/mkrate-icon-1024.png": "941584a70cef656815c36e6ab48885579f8c428f6847e81edfbf5e7b970b41b6",
+    "../../docs/assets/mkrate-icon-square.svg": "baa9295cba00ea017d27093d9116b2bbbcb9031a051dfee2323b34c8ac2e2344",
+    "../../docs/assets/mkrate-mark.svg": "baa9295cba00ea017d27093d9116b2bbbcb9031a051dfee2323b34c8ac2e2344",
+    "../../docs/assets/mkrate-mark-mono-light.svg": "7ca37f5bca02a172be0e607869aa2ed062fa78cca1f484e90eb6eb5bc78b1086",
+    "../../docs/assets/mkrate-mark-mono-dark.svg": "65b9daefa6c15c7fe82113857b02198187f05bff7dbda53e4b13862de7bb8497",
+    "../../docs/assets/mkrate-lockup-horizontal.svg": "e031a5849cd5319710d02c4c7103114f4c38254d8a2a3d1d783944395b3e3451",
+    "assets/icon.png": "b25f897f8778ec01df22a020cdeb21796faf54c917d750ef5222ad3911241a0f",
+    "assets/mkrate-icon-square.png": "c40e6709608f172607c805f37ca915f5d74e8504b94a829ab59a88219063a9fd",
+    "assets/android-icon-background.png": "4ce94a5a7786c5f3259ce4b4ee3e3c48887a56e893de606f309507e4ef2d8a9c",
+    "assets/android-icon-foreground.png": "5926bf3dc690ecc5fb2443c79d60c9fdf2bfb06a806f1fcbb2f0e1c2faea6577",
+    "assets/android-icon-monochrome.png": "4126155b0d56f900372ad9a7cd91832fa8943ace489f2e645d8e62419fcf6a61",
+    "assets/splash-icon.png": "7038785b7fcc76cc9400ab50bc6de1e0d33ec64f7c863c257c396a3a4a197cd8",
+    "assets/favicon.png": "9f64c072eee6bdbd8f966261237b042411d84a632a706f529414ee90a5360c4e"
+  }
+}

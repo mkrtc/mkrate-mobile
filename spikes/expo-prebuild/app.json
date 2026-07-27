@@ -34,7 +34,7 @@
         "android.permission.VIBRATE"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#101828",
+        "backgroundColor": "#0A0F1F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -53,10 +53,7 @@
             "compileSdkVersion": 36,
             "targetSdkVersion": 36,
             "buildToolsVersion": "36.0.0",
-            "buildArchs": [
-              "arm64-v8a",
-              "x86_64"
-            ],
+            "buildArchs": ["arm64-v8a", "x86_64"],
             "usesCleartextTraffic": false
           }
         }

@@ -17,11 +17,12 @@
     "test": "bun test src scripts",
     "toolchain:check": "node scripts/check-toolchain.mjs",
     "protocol:verify": "node scripts/verify-protocol-artifact.mjs",
+    "brand:verify": "node scripts/verify-brand-assets.mjs",
     "native-core:verify": "cargo fmt --manifest-path native-core/Cargo.toml -- --check && cargo test --locked --workspace --manifest-path native-core/Cargo.toml && cargo clippy --locked --workspace --manifest-path native-core/Cargo.toml --all-targets -- -D warnings && cargo build --locked --release --workspace --manifest-path native-core/Cargo.toml",
     "expo:check": "expo install --check && expo-doctor",
     "prebuild": "expo prebuild --clean --no-install --platform all",
     "prebuild:compare": "node scripts/compare-prebuild.mjs",
-    "verify": "bun run toolchain:check && bun run protocol:verify && bun run native-core:verify && bun run typecheck && bun run test && bun run expo:check",
+    "verify": "bun run toolchain:check && bun run protocol:verify && bun run brand:verify && bun run native-core:verify && bun run typecheck && bun run test && bun run expo:check",
     "native:release:android": "bun run verify && node scripts/run-native-gate.mjs android",
     "native:release:ios": "bun run verify && node scripts/run-native-gate.mjs ios"
   },
