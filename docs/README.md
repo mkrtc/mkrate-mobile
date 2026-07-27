@@ -1,8 +1,9 @@
 # Mkrate Mobile documentation
 
-This index describes the acceptance contract for a future implementation. None
-of these documents claim that a mobile app, protocol package, or relay deployment
-currently exists.
+This index describes the acceptance contract and current M1 evidence. A
+disposable Expo prebuild lab and local compiled relay-protocol artifact now
+exist; no production mobile app, published package, relay deployment, or store
+release is claimed.
 
 ## Product and trust model
 
@@ -26,18 +27,18 @@ currently exists.
 
 ## Delivery decisions
 
-8. [Milestones and acceptance criteria](roadmap.md) — proposed phases without an
-   app scaffold.
-9. [Expo vs bare React Native](decisions/react-native-runtime.md) — an explicitly
-   open decision and the evidence required to resolve it.
+8. [Milestones and acceptance criteria](roadmap.md) — M1 spike progress and
+   still-blocked production phases.
+9. [Expo vs bare React Native](decisions/react-native-runtime.md) — provisional
+   Expo prebuild candidate evidence and the remaining decision gate.
 
 ## Brand
 
-10. [Brand subset](assets/BRAND.md) — documentation-only Mkrate mark/wordmark/
-    lockup/app-icon source and palette essentials; no packaged asset exists yet.
+10. [Brand subset](assets/BRAND.md) — canonical documentation assets and palette;
+    disposable spike template assets are not approved product branding.
 
 ## Normative language
 
 **MUST**, **MUST NOT**, **SHOULD**, and **MAY** describe future conformance
-requirements. “Planned”, “proposed”, and “future” are intentionally used where
-no implementation or deployment exists.
+requirements. “Planned”, “proposed”, and “future” remain intentional where a
+mandatory native implementation, publication, or deployment does not exist.

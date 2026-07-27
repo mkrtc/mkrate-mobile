@@ -17,7 +17,10 @@ This gate applies to any chosen:
 - serialization, randomness, time, persistence, and native bridge involved in
   protocol behavior.
 
-No implementation or library is selected in this repository yet.
+No production crypto/Noise or secure-vault implementation is selected. The
+M1 lab contains only an application-owned Swift/Kotlin boundary that exposes
+capabilities and redacted `PASS`/`FAIL`/`BLOCKED` probe results; it deliberately
+returns `BLOCKED` for unimplemented native security work.
 
 ## Canonical inputs
 
@@ -25,8 +28,13 @@ The Mkrate Relay repository is the sole canonical owner of protocol schemas,
 encoders, transcript definitions, security limits, safe ranges, and fixtures.
 The client MUST consume a separately approved, version-pinned distribution
 artifact. It MUST NOT copy schemas or fixture logic into this repository.
-Until that distribution channel exists, client protocol implementation remains
-blocked.
+The M1 lab consumes an exact clean local tarball from relay commit
+`a2382beb1513cbd2808c6c91f99a7a96b0fd879d`, SHA-256
+`595a1f2596b940cdad2ab7120a657478a826103728a130ddefe985f45a859465`,
+with ten-class fixture digest
+`e3fa1f97ba91eda08af8e10e7d122eabea75f29b5b83c17789a3815a918929dd`.
+This is prepublication package/host evidence only. Public npm provenance and
+native release execution remain blocked.
 
 ## Required fixture classes
 
@@ -50,9 +58,24 @@ The future harness must run shared positive and negative fixtures for:
 Exact fixture names and bytes belong to the canonical protocol artifact, not
 this document.
 
+## Current M1 status (2026-07-27)
+
+- package shape, exact local digest/source pin, epoch/version, and ten fixture
+  classes: **PASS**;
+- strict TypeScript and host pairing/push/reconcile/binding-isolation models:
+  **PASS** (5 tests / 16 assertions);
+- Expo SDK dependency/config health: **PASS** (20/20 Expo Doctor);
+- native security module discovery for Apple and Android clean generation:
+  **PASS** as static autolinking evidence only;
+- Android release compilation: **BLOCKED** on the current host because platform
+  36/build-tools 36.0.0 are absent from the read-only SDK;
+- iOS build/device evidence: **BLOCKED** off macOS; and
+- every mandatory crypto/vault/camera/lifecycle/push/release/device probe:
+  **BLOCKED**, never replaced by a JavaScript PASS.
+
 ## Native/platform acceptance matrix
 
-Each supported iOS and Android minimum/target combination must demonstrate:
+Each supported iOS and Android minimum/target combination must still demonstrate:
 
 - cryptographic fixture parity in release-mode native builds;
 - CSPRNG behavior and key-generation failure handling;

@@ -1,0 +1,38 @@
+{
+  "cli": {
+    "version": "21.3.0",
+    "requireCommit": true,
+    "appVersionSource": "local"
+  },
+  "build": {
+    "development": {
+      "distribution": "internal",
+      "developmentClient": false,
+      "android": {
+        "image": "ubuntu-26.04-jdk-17-ndk-r27b-sdk-57",
+        "buildType": "apk"
+      },
+      "ios": {
+        "image": "macos-tahoe-26.5-xcode-26.6",
+        "simulator": true
+      },
+      "env": {
+        "EXPO_NO_TELEMETRY": "1"
+      }
+    },
+    "release-evidence": {
+      "distribution": "internal",
+      "android": {
+        "image": "ubuntu-26.04-jdk-17-ndk-r27b-sdk-57",
+        "buildType": "apk"
+      },
+      "ios": {
+        "image": "macos-tahoe-26.5-xcode-26.6",
+        "simulator": true
+      },
+      "env": {
+        "EXPO_NO_TELEMETRY": "1"
+      }
+    }
+  }
+}

@@ -2,9 +2,10 @@
 
 ## Current status
 
-Mkrate Mobile is pre-bootstrap and contains no executable application. The
-security-sensitive documents in this repository are specifications, not claims
-that cryptography, pairing, secure storage, or relay connectivity is implemented.
+Mkrate Mobile has no production application or supported release. It contains a
+disposable executable M1 native evidence lab. Passing package, host, generated-
+project, or release-wiring checks are not claims that cryptography, pairing,
+secure storage, push, or relay connectivity is production-ready.
 
 ## Reporting a vulnerability
 
@@ -24,9 +25,9 @@ email. In addition:
 - do not probe infrastructure or `relay.mkrate.ru`: this repository does not
   claim that any Mkrate relay is deployed or authorized for testing.
 
-## Security invariants for future code
+## Security invariants
 
-A future client must not be considered beta-ready unless it:
+The M1 lab and any future client must not be considered beta-ready unless they:
 
 1. reproduces the canonical Mkrate Relay protocol and Noise fixtures;
 2. keeps every binding's Ed25519, X25519, and relay credential material in

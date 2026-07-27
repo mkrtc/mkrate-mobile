@@ -1,9 +1,9 @@
 # Contributing to Mkrate Mobile
 
-Thank you for helping establish a secure mobile client. This repository is
-currently documentation-first: executable client code, generated scaffolds,
-dependencies, package publication, and deployment changes are out of scope
-until a later milestone is explicitly approved.
+Thank you for helping establish a secure mobile client. The repository now has
+an explicitly approved disposable M1 native evidence lab. Production client
+scaffolding, package publication, deployment, real service credentials, and
+store release remain out of scope.
 
 By contributing, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 Contributions are licensed under the [Apache License 2.0](LICENSE).
@@ -31,13 +31,19 @@ Contributions are licensed under the [Apache License 2.0](LICENSE).
   recovery behavior where applicable.
 - Run local link/structure checks and `git diff --check` before review.
 
-## Future code changes
+## M1 code changes
 
-When code bootstrap is approved, changes must be narrow, tested, and traceable
-to a milestone criterion. New native dependencies require an explicit review
+Executable changes must stay under `spikes/expo-prebuild`, remain narrow,
+tested, and traceable to an M1 criterion. Generated `ios/` and `android/`
+projects stay untracked; native customization belongs in committed app config,
+config plugins, or the application-owned local module. Run the frozen host gate
+and clean prebuild comparison documented in the spike README.
+
+New native dependencies require an explicit review
 of maintenance, platform coverage, cryptographic behavior, secure storage,
 background execution, privacy declarations, and license/NOTICE obligations.
-No dependency may redefine or fork the relay protocol contract.
+No dependency may redefine or fork the relay protocol contract. JavaScript-only
+or debug-only evidence cannot satisfy a mandatory native probe.
 
 ## Commit and review hygiene
 

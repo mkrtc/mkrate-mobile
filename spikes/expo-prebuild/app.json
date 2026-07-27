@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "Mkrate M1 Native Spike",
+    "slug": "mkrate-m1-native-spike",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "mkrate-m1-spike",
+    "userInterfaceStyle": "automatic",
+    "updates": {
+      "enabled": false
+    },
+    "ios": {
+      "bundleIdentifier": "com.mkrate.spike.prebuild",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "infoPlist": {
+        "UIFileSharingEnabled": false,
+        "LSSupportsOpeningDocumentsInPlace": false
+      }
+    },
+    "android": {
+      "package": "com.mkrate.spike.prebuild",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#101828",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "17.0"
+          },
+          "android": {
+            "minSdkVersion": 30,
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "buildToolsVersion": "36.0.0",
+            "usesCleartextTraffic": false
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow the Mkrate M1 spike to scan a one-time desktop pairing code.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-notifications",
+      "./plugins/withMkrateSecurity"
+    ],
+    "extra": {
+      "m1": {
+        "productionApp": false,
+        "telemetry": false,
+        "protocolEpoch": "mkrate-relay/v1"
+      }
+    }
+  }
+}

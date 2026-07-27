@@ -3,9 +3,11 @@
 ## Scope and assumptions
 
 This threat model covers the planned mobile client, desktop connector boundary,
-and opaque relay path. It is a design gate, not an assertion that controls are
-implemented. WSS protects network transport to the relay; end-to-end encryption
-above WSS protects mobile-to-desktop payloads from the relay.
+and opaque relay path. It is a design gate; only explicitly recorded M1
+package/host/static-generation/release-wiring evidence is implemented. WSS
+protects network transport to the relay; end-to-end encryption above WSS
+protects mobile-to-desktop payloads from the relay once a conformant native
+implementation exists.
 
 ## Protected assets
 
@@ -43,7 +45,11 @@ The design MUST account for:
 - one paired desktop attempting to claim another desktop's namespace;
 - stale push messages and duplicate/background reconnects;
 - malformed, oversized, or unknown-version protocol input;
-- local storage corruption, partial writes, rollback, and clock skew; and
+- local storage corruption, partial writes, rollback, and clock skew;
+- compromised or substituted npm/tarball/native dependencies, generated native
+  drift, debug/release divergence, and fixture downgrades;
+- a JavaScript/native bridge that exports private material, Noise state, or
+  misleading mock/debug evidence; and
 - UI failure that hides a provider limit, tool/backend error, interrupted turn,
   or uncertain request outcome.
 
@@ -73,8 +79,10 @@ The design MUST account for:
 
 ### Storage and UI
 
-- Private key and relay credential material stays in platform secure storage,
-  preferably non-exportable and hardware-backed where available.
+- Private key and relay credential material stays behind an application-owned
+  native boundary in platform secure storage, preferably non-exportable and
+  hardware-backed where available. Secret bytes and Noise state do not cross
+  the JavaScript bridge.
 - Session replicas and logs exclude source credentials, hidden prompts, raw
   stacks, and sensitive tool input. Local content retention and at-rest
   encryption require a separate decision before beta.
@@ -92,6 +100,23 @@ The design MUST account for:
   visible failures.
 - The mobile app does not back up or recover desktop/source credentials.
 - Push notifications cannot guarantee delivery and are not an event log.
+- Expo/CNG reduces checked-in native drift but does not prove generated-project,
+  native-library, signing, or device security; those remain evidence gates.
+
+## Current M1 controls and gaps (2026-07-27)
+
+Implemented controls include an exact checksum/source/fixture artifact pin,
+frozen dependency versions, no telemetry/OTA, strict content-free push and
+ordered-reconcile host models, Android backup/transfer exclusions, iOS document
+sharing restrictions, and a native bridge that exposes only capability/redacted
+probe results. An API 36 Android release APK compiled, installed, cold-launched,
+and linked the local module without app crash or sensitive app log output.
+
+Unresolved high-impact gaps remain: there is no native crypto/Noise or secure
+vault implementation; the Android APK uses non-production debug signing; no
+minimum-API device, iOS, Keychain/Keystore lifecycle, camera, APNs/FCM,
+background, backup/reinstall, or physical cryptographic evidence exists; and
+the local protocol tarball lacks public npm provenance.
 
 ## Review triggers
 

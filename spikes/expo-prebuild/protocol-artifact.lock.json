@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "channelStatus": "local-prepublication-evidence-only",
+  "packageName": "@mkrate/relay-protocol",
+  "packageVersion": "0.1.0",
+  "tarball": "vendor/mkrate-relay-protocol-0.1.0.tgz",
+  "tarballSha256": "595a1f2596b940cdad2ab7120a657478a826103728a130ddefe985f45a859465",
+  "sourceRepository": "https://github.com/mkrtc/mkrate-relay",
+  "sourceCommit": "a2382beb1513cbd2808c6c91f99a7a96b0fd879d",
+  "sourceTreeState": "clean",
+  "protocolEpoch": "mkrate-relay/v1",
+  "protocolVersion": 1,
+  "fixtureClassCount": 10,
+  "fixtureSetDigestSha256": "e3fa1f97ba91eda08af8e10e7d122eabea75f29b5b83c17789a3815a918929dd",
+  "artifactInputDigestSha256": "ce0fdce65cc00d450fbbb42cc3ed669958f268035898a58a84e20d315cfd002a",
+  "buildToolchain": {
+    "bun": "1.3.6",
+    "typescript": "5.9.3"
+  },
+  "limitations": [
+    "This tarball is not an approved npm registry publication.",
+    "No npm provenance attestation exists for this local artifact.",
+    "Package-shape and fixture checks do not prove native release behavior."
+  ]
+}

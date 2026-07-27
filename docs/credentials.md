@@ -24,8 +24,13 @@ the desktop.
 ## Ownership and secure storage
 
 The mobile application owns binding lifecycle orchestration, while the platform
-secure-storage subsystem owns private-key/secret protection. Future dependency
-selection MUST document:
+secure-storage subsystem owns private-key/secret protection. The M1 lab now
+establishes an application-owned Swift/Kotlin module boundary with no API that
+returns private bytes or Noise state to JavaScript. It is capability-only: both
+crypto and vault implementations remain `BLOCKED`, and generic JavaScript
+key/value wrappers do not satisfy this design.
+
+Future dependency/implementation selection MUST document:
 
 - Keychain/Keystore class and accessibility settings;
 - hardware-backed/non-exportable behavior and platform fallbacks;
@@ -34,9 +39,10 @@ selection MUST document:
 - atomic create/update/delete guarantees and crash recovery; and
 - how test builds avoid weakening production protection.
 
-Private keys and relay credentials MUST NOT be written to ordinary async
-storage, logs, crash reports, analytics, clipboard, notifications, or exported
-session backups. Public keys and non-secret labels may use an application
+Private keys and relay credentials MUST NOT cross the JavaScript bridge or be
+written to ordinary async storage, logs, crash reports, analytics, clipboard,
+notifications, or exported session backups. Native operations should use opaque
+binding/Noise handles. Public keys and non-secret labels may use an application
 database if they remain scoped by `desktopInstanceId` and `bindingId`.
 
 ## Creation and activation
@@ -92,7 +98,11 @@ fresh pairing is required to reconnect.
 ## Backup, recovery, and reinstall decision
 
 For v1, binding private keys and relay credentials are **non-recoverable and
-must not be included in cloud/device backups or cross-device migration**.
+must not be included in cloud/device backups or cross-device migration**. The
+M1 config plugin disables Android backup/device-transfer for all app domains and
+disables iOS document sharing, but those static settings are not Keychain/
+Keystore lifecycle proof. iOS reinstall purge and Android wrapped-blob/alias
+behavior remain mandatory device probes.
 Reinstall, secure-storage loss, device replacement, or corruption creates a new
 installation identity and requires fresh pairing with each desktop.
 

@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["MkrateNativeSecurityModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.mkratenativesecurity.MkrateNativeSecurityModule"]
+  }
+}

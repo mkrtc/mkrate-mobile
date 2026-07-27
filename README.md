@@ -1,20 +1,27 @@
 # Mkrate Mobile
 
 > [!IMPORTANT]
-> **No working mobile application exists in this repository yet.** This is a
-> documentation-first foundation: it defines architecture, security invariants,
-> protocol governance, and acceptance gates for a later React Native bootstrap.
+> **No production mobile application exists in this repository yet.** It now
+> contains a disposable M1 Expo prebuild native evidence lab. The lab is not a
+> product scaffold, beta, published package, deployed service, or store build.
 
 Mkrate Mobile is the planned thin mobile client for independently operated
 Mkrate Desktop instances. Each desktop remains the authoritative server for its
 own sessions, tools, sources, files, and credentials. The mobile client will not
 move that authority into a hosted Mkrate service.
 
-## Foundation status
+## M1 status
 
-This repository currently contains **documentation and project policies only**.
-It has no app scaffold, package manifest, lockfile, native project, crypto
-implementation, released package, store identifier, or deployed service.
+The approved [`spikes/expo-prebuild`](spikes/expo-prebuild/README.md) lab pins
+Expo SDK 57 / React Native 0.86, an exact clean local relay-protocol artifact,
+and an application-owned Swift/Kotlin capability boundary. Host checks and an
+Android API 36 release wiring smoke pass; native crypto/Noise, secure vault,
+camera/SAS, lifecycle WebSocket, push delivery, iOS, minimum-OS, signing, and
+physical-device security evidence remain blocked or incomplete.
+
+Generated native projects are disposable and ignored. No production crypto
+implementation, released package, production store/signing identifier, or
+deployed service exists.
 
 The intended transport includes a future opaque end-to-end encrypted relay at
 `relay.mkrate.ru`. That hostname is a design target, **not a claim that a relay
@@ -22,7 +29,8 @@ is deployed or available**.
 
 ## Non-negotiable architecture
 
-- React Native thin client; Expo versus bare React Native remains undecided.
+- React Native thin client; Expo prebuild/CNG is the provisional M1 candidate,
+  while the final Expo-versus-bare decision remains evidence-gated.
 - Multiple independent desktop PCs are supported from day one.
 - Every mobile datum and route is scoped by a stable `desktopInstanceId`.
 - Sessions, tools, sources, files, model execution, and source credentials stay
@@ -54,23 +62,23 @@ Start with the [documentation index](docs/README.md).
 
 Mkrate Mobile shares the Mkrate family visual identity. A documentation-only
 brand subset (mark, wordmark, lockup, app-icon source, palette essentials) lives
-in [docs/assets/](docs/assets/BRAND.md). Consistent with this repository's
-pre-bootstrap status, no packaged app icon or asset pipeline exists yet; the
-canonical brand sources live in the Mkrate Desktop repository under `docs/brand/`.
+in [docs/assets/](docs/assets/BRAND.md). The disposable spike still carries
+non-production template assets; they are not approved app branding. Canonical
+brand sources live in the Mkrate Desktop repository under `docs/brand/`.
 
-## Scope of the next phase
+## Scope of the current phase
 
-A separately approved bootstrap may create the client only after the relay
-protocol has an approved pinned distribution channel and the runtime decision
-has been evaluated against native Noise, secure storage, QR/camera, background
-transport, and push constraints. The initial code milestone must prove protocol
-fixtures and credential isolation before product UI breadth.
+M1 may extend only the disposable evidence lab: deterministic CNG, native
+release fixtures, crypto/vault feasibility, QR/camera, lifecycle, push, and
+physical-device tests. M2 production bootstrap stays blocked until the public
+protocol artifact/provenance and all mandatory iOS/Android gates pass.
 
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and
-[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Executable client contributions are
-premature until their milestone is approved.
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Executable contributions must remain
+inside the approved M1 spike scope until the runtime and production bootstrap
+gates close.
 
 ## License and attribution
 

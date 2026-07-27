@@ -1,15 +1,16 @@
 # Decision brief: Expo versus bare React Native
 
-- **Status:** Open — intentionally undecided
-- **Decision owner:** Future mobile architecture review
-- **Decision timing:** Before app bootstrap
+- **Status:** Provisional Expo prebuild/CNG candidate under M1 evidence; final decision open
+- **Decision owner:** Mobile architecture and security review
+- **Decision timing:** After mandatory native release/device spikes, before production app bootstrap
 
 ## Context
 
 Mkrate Mobile requires security- and lifecycle-sensitive native capabilities.
 Choosing Expo, Expo prebuild/development builds, or bare React Native based only
-on bootstrap speed would create avoidable migration risk. No option is selected
-by this foundation.
+on bootstrap speed would create avoidable migration risk. The disposable
+`spikes/expo-prebuild` lab now tests Expo SDK 57 / React Native 0.86 as the
+preferred candidate, but this is not a production runtime selection.
 
 ## Options to evaluate
 
@@ -67,9 +68,31 @@ background behavior, choose bare React Native rather than carrying a fragile
 escape hatch. If Expo prebuild proves all requirements and reproducibility, do
 not choose bare solely for theoretical control.
 
+## Current M1 evidence (2026-07-27)
+
+The approved disposable lab provides:
+
+- exact Bun 1.3.14, Expo 57.0.8, React Native 0.86.0, and lockfile pins;
+- exploratory iOS 17 and Android 11/API 30 floors with Android compile/target 36;
+- clean-generated, ignored `ios/` and `android/` projects;
+- declarative config/plugin changes and an autolinked application-owned
+  Swift/Kotlin security boundary;
+- exact local consumption of the clean relay artifact from commit
+  `a2382beb1513cbd2808c6c91f99a7a96b0fd879d` without copied schemas; and
+- passing package, TypeScript, host model, dependency, Expo config, and Expo
+  Doctor checks.
+
+This evidence is package/host/static-generation scope only. Native crypto/Noise,
+secure vault, camera/SAS UX, lifecycle WebSocket, APNs/FCM, native release
+fixtures, physical-device behavior, and signed iOS/Android builds remain
+`BLOCKED`. The candidate currently exposes no private material or Noise state to
+JavaScript and deliberately reports unimplemented native security probes as
+`BLOCKED`.
+
 ## Consequence while open
 
-Do not generate an Expo or bare React Native scaffold, install dependencies,
-select native libraries, create store identifiers, or publish packages. The
-[protocol distribution prerequisite](../protocol-governance.md) is independently
-blocking even after this runtime decision closes.
+The disposable M1 lab may evolve only to collect the required evidence. Do not
+turn it into production navigation/session UI, select a production crypto/vault
+stack, create production store/signing identifiers, publish packages, or start
+M2. Choose bare React Native immediately if required native behavior cannot be
+expressed reproducibly through committed modules/plugins and clean CNG.

@@ -1,8 +1,14 @@
 # Milestones and acceptance criteria
 
-## Current milestone: documentation foundation
+## Current milestone: M1 native evidence lab
 
-Status: **foundation only; no working app**.
+Status: **implementation in progress; disposable spike only, no production app**.
+
+The documentation foundation is complete. The approved `spikes/expo-prebuild`
+lab now pins Expo SDK 57 / React Native 0.86, consumes the clean local canonical
+protocol artifact, clean-generates both native projects, autolinks an
+application-owned security boundary, and passes host/config checks. This does
+not unlock M2.
 
 Acceptance criteria:
 
@@ -16,9 +22,22 @@ Acceptance criteria:
 - Apache-2.0 license and upstream/trademark-safe attribution are present; and
 - local Markdown/link/whitespace and misleading-claim checks pass.
 
-## M1: prerequisite decisions (separate approval)
+## M1: prerequisite decisions and native spikes (approved, in progress)
 
-Deliverables:
+Completed or partially completed:
+
+- canonical relay package shape, ten-class fixtures, reproducible pack, and
+  secure future OIDC/staged-publication path implemented in `mkrate-relay`;
+- exact prepublication artifact pin consumed by the lab without copied schemas;
+- Expo prebuild/CNG selected as the provisional candidate, with generated native
+  projects disposable and ignored;
+- exploratory iOS 17 / Android 11/API 30 floors and no-telemetry M1 policy;
+- strict host models for pairing input, content-free push, ordered reconcile,
+  desktop acknowledgment, no offline queue, and two-desktop namespace isolation;
+- Expo dependency/config health and static native module autolinking proven.
+
+Still required:
+
 
 - approve a pinned canonical relay protocol distribution channel;
 - complete Expo/prebuild versus bare React Native decision with native spikes;
@@ -30,7 +49,9 @@ Deliverables:
   provenance policies.
 
 Exit gate: documented evidence, threat-model update, licenses/notices reviewed,
-and no unresolved blocker to running canonical fixtures.
+public protocol publication/provenance, clean-generation comparison on supported
+hosts, and mandatory iOS/Android native release/device fixture evidence. M2 stays
+blocked while any mandatory item is `BLOCKED`.
 
 ## M2: minimal client bootstrap (separate approval)
 
@@ -95,8 +116,9 @@ relay outage cannot corrupt timeline or binding state.
 A deployed `relay.mkrate.ru`, published packages, and store availability are not
 assumed by any milestone and require independent evidence and approval.
 
-## Explicitly outside this foundation
+## Explicitly outside the current M1 lab
 
-App scaffold, dependency installation/lockfiles, UI/native/crypto implementation,
-store identifiers, push service configuration, package publication, GitHub
-repository creation, remote setup/push, and production deployment.
+Production app/navigation/session scaffold, production crypto/vault selection,
+secret-bearing JavaScript APIs, production store/signing identifiers, real push
+credentials, package publication, remote push, relay deployment, and store
+release. The lab dashboard is evidence UI only.

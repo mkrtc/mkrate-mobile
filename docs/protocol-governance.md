@@ -31,9 +31,21 @@ result. Generated output must not become an independently edited source of truth
 
 ## Pinned distribution prerequisite
 
-No distribution channel has been approved or published yet. Before mobile
-protocol implementation starts, a separate decision MUST approve a channel that
-provides:
+The approved target channel is the public exact-versioned
+`@mkrate/relay-protocol` npm package built and staged by `mkrate-relay` through
+GitHub OIDC, npm provenance, immutable tag/version checks, exact tarball digest,
+and human 2FA approval. The relay repository now implements the compiled package,
+ten-class fixture bundle, reproducible pack gate, and inert staged-publication
+workflow. **No package has been published yet.** Registry provenance and the
+first-publication ceremony therefore remain release blockers.
+
+The disposable M1 lab may consume a clean, checksum-pinned local `.tgz` solely
+for package-shape, host parser, and prepublication fixture evidence. Its
+`protocol-artifact.lock.json` records version, tarball digest, source commit,
+fixture digest, epoch/version, and the absence of registry provenance. This does
+not satisfy native or release conformance.
+
+The final channel MUST provide:
 
 - immutable semantic version and content digest;
 - authenticated provenance/signature and publisher ownership;
@@ -43,13 +55,14 @@ provides:
 - changelog, deprecation window, and rollback procedure; and
 - reproducible consumption in local development and CI.
 
-Possible mechanisms (workspace package, signed release artifact, generated
-binding bundle, or another method) are proposals only. This repository MUST NOT
-claim a package exists until publication is separately approved and verified.
+Mobile release consumption MUST pin exact SemVer, lockfile integrity/SRI,
+fixture-set SHA-256, protocol epoch/version, and public provenance. A GitHub
+Release may only mirror the byte-identical npm tarball; it is not a second
+canonical channel.
 
-**Client bootstrap remains blocked at the protocol adapter boundary until this
-prerequisite is satisfied.** UI-only prototypes must use clearly fake data and
-cannot ship as protocol-compatible builds.
+**Production client bootstrap remains blocked at the protocol adapter boundary
+until publication and provenance are independently verified.** The M1 lab may
+import the local artifact, but cannot ship or claim protocol/native readiness.
 
 ## Change process
 
