@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { delimiter, resolve } from 'node:path';
+import { delimiter, isAbsolute, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -24,6 +24,19 @@ const javacResult = spawnSync(javac, ['-version'], { encoding: 'utf8', env: { ..
 const androidSdk = process.env.ANDROID_SDK_ROOT ?? process.env.ANDROID_HOME;
 const androidPlatformReady = Boolean(androidSdk && existsSync(resolve(androidSdk, 'platforms/android-36')));
 const androidBuildToolsReady = Boolean(androidSdk && existsSync(resolve(androidSdk, 'build-tools/36.0.0')));
+const androidNdk = process.env.ANDROID_NDK_ROOT ?? (androidSdk ? resolve(androidSdk, 'ndk/27.1.12297006') : undefined);
+const androidNdkProperties = androidNdk ? resolve(androidNdk, 'source.properties') : undefined;
+const androidNdkReady = Boolean(androidNdkProperties && existsSync(androidNdkProperties)
+  && readFileSync(androidNdkProperties, 'utf8').includes('Pkg.Revision = 27.1.12297006'));
+const androidCargo = process.env.MKRATE_RUST_CARGO;
+const androidCargoResult = androidCargo && isAbsolute(androidCargo) && existsSync(androidCargo)
+  ? spawnSync(androidCargo, ['--version'], { encoding: 'utf8', env: process.env })
+  : undefined;
+const androidCargoReady = Boolean(androidCargoResult?.status === 0 && androidCargoResult.stdout.startsWith('cargo 1.96.1 '));
+const rustupResult = spawnSync('rustup', ['target', 'list', '--installed'], { encoding: 'utf8', env: process.env });
+const installedRustTargets = rustupResult.status === 0 ? rustupResult.stdout.trim().split(/\s+/u) : [];
+const androidRustTargetsReady = ['aarch64-linux-android', 'x86_64-linux-android']
+  .every((target) => installedRustTargets.includes(target));
 
 console.log(JSON.stringify({
   status: 'PASS',
@@ -36,7 +49,10 @@ console.log(JSON.stringify({
   java17: javacResult.status === 0 && /17\./u.test(`${javacResult.stdout}${javacResult.stderr}`),
   androidSdk36: androidPlatformReady,
   androidBuildTools36: androidBuildToolsReady,
-  androidNativeBuild: androidPlatformReady && androidBuildToolsReady && javacResult.status === 0 ? 'AVAILABLE' : 'BLOCKED',
+  androidNdk27: androidNdkReady,
+  androidCargo: androidCargoReady ? androidCargo : 'BLOCKED',
+  androidRustTargets: androidRustTargetsReady ? ['aarch64-linux-android', 'x86_64-linux-android'] : 'BLOCKED',
+  androidNativeBuild: androidPlatformReady && androidBuildToolsReady && androidNdkReady && androidCargoReady && androidRustTargetsReady && javacResult.status === 0 ? 'AVAILABLE' : 'BLOCKED',
   iosNativeBuild: process.platform === 'darwin' ? 'AVAILABLE' : 'BLOCKED',
   note: 'Blocked native toolchains do not invalidate host package/prebuild evidence and cannot produce native PASS.',
 }, null, 2));

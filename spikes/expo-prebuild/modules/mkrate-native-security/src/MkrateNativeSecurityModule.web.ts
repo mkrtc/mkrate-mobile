@@ -8,9 +8,14 @@ class UnsupportedMkrateNativeSecurityModule extends NativeModule<Record<never, n
       nativeBoundaryLinked: false,
       privateMaterialCrossesJsBridge: false,
       cryptoImplementation: 'blocked:not-selected',
+      noiseImplementation: 'blocked:not-implemented',
       vaultImplementation: 'blocked:not-implemented',
       releaseModeEvidence: false,
     };
+  }
+
+  async runCryptoPrimitiveConformanceAsync(): Promise<NativeProbeResult> {
+    return this.blocked('crypto-primitives');
   }
 
   async runCryptoConformanceAsync(): Promise<NativeProbeResult> {

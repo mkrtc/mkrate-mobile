@@ -11,8 +11,116 @@ android {
   defaultConfig {
     versionCode 1
     versionName "0.0.0"
+    consumerProguardFiles 'consumer-rules.pro'
   }
   lintOptions {
     abortOnError false
   }
 }
+
+final File spikeRoot = rootProject.projectDir.parentFile
+final File rustWorkspace = new File(spikeRoot, 'native-core')
+final File rustManifest = new File(rustWorkspace, 'Cargo.toml')
+final File protocolVectors = new File(spikeRoot, 'node_modules/@mkrate/relay-protocol/dist/conformance/vectors.json')
+final File rustJniOutput = layout.buildDirectory.dir('generated/rustJniLibs').get().asFile
+final String rustCargo = providers.environmentVariable('MKRATE_RUST_CARGO').getOrElse('cargo')
+final String requiredRustVersion = '1.96.1'
+final String requiredNdkVersion = '27.1.12297006'
+final String sdkRootValue = System.getenv('ANDROID_SDK_ROOT') ?: System.getenv('ANDROID_HOME') ?: ''
+final File ndkRoot = System.getenv('ANDROID_NDK_ROOT')
+  ? new File(System.getenv('ANDROID_NDK_ROOT'))
+  : new File(sdkRootValue, "ndk/${requiredNdkVersion}")
+
+final Map<String, Map<String, String>> rustAndroidTargets = [
+  'aarch64-linux-android': [abi: 'arm64-v8a', clang: 'aarch64-linux-android30-clang'],
+  'x86_64-linux-android': [abi: 'x86_64', clang: 'x86_64-linux-android30-clang'],
+]
+
+def hostNdkTag = { File root ->
+  final String os = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+  final String arch = System.getProperty('os.arch').toLowerCase(Locale.ROOT)
+  final List<String> candidates
+  if (os.contains('linux')) {
+    candidates = arch in ['amd64', 'x86_64'] ? ['linux-x86_64'] : []
+  } else if (os.contains('mac')) {
+    candidates = arch in ['aarch64', 'arm64']
+      ? ['darwin-arm64', 'darwin-x86_64']
+      : ['darwin-x86_64']
+  } else {
+    candidates = []
+  }
+  final String selected = candidates.find {
+    new File(root, "toolchains/llvm/prebuilt/${it}").isDirectory()
+  }
+  if (!selected) throw new GradleException("Unsupported M1 Rust/Android host: ${os}/${arch}")
+  selected
+}
+
+final String selectedHostNdkTag = hostNdkTag(ndkRoot)
+final File ndkSourceProperties = new File(ndkRoot, 'source.properties')
+final File rustCargoFile = new File(rustCargo)
+
+def rustTasks = rustAndroidTargets.collect { target, targetConfig ->
+  final String taskSuffix = target.split('-').collect { it.capitalize() }.join('')
+  final File toolchain = new File(ndkRoot, "toolchains/llvm/prebuilt/${selectedHostNdkTag}/bin")
+  final File linker = new File(toolchain, targetConfig.clang)
+  final File destination = new File(rustJniOutput, "${targetConfig.abi}/libmkrate_native_security.so")
+  tasks.register("buildMkrateRust${taskSuffix}", Exec) {
+    group = 'build'
+    description = "Build application-owned Rust JNI library for ${targetConfig.abi}"
+    workingDir rustWorkspace
+    inputs.files(fileTree(rustWorkspace) { exclude 'target/**' })
+    inputs.files(protocolVectors, ndkSourceProperties, linker)
+    if (rustCargoFile.isAbsolute()) inputs.file(rustCargoFile)
+    inputs.property 'rustCargo', rustCargo
+    inputs.property 'requiredRustVersion', requiredRustVersion
+    inputs.property 'requiredNdkVersion', requiredNdkVersion
+    inputs.property 'androidSdkRoot', sdkRootValue
+    inputs.property 'androidNdkRoot', ndkRoot.absolutePath
+    inputs.property 'androidNdkHostTag', selectedHostNdkTag
+    inputs.property 'hostOs', System.getProperty('os.name')
+    inputs.property 'hostArch', System.getProperty('os.arch')
+    inputs.property 'rustTarget', target
+    outputs.file(destination)
+    doFirst {
+      if (!protocolVectors.isFile()) throw new GradleException("Canonical vectors missing: ${protocolVectors}")
+      if (!ndkSourceProperties.isFile() || !ndkSourceProperties.text.contains("Pkg.Revision = ${requiredNdkVersion}")) {
+        throw new GradleException("Exact Android NDK ${requiredNdkVersion} is required at ${ndkRoot}")
+      }
+      if (!linker.isFile()) throw new GradleException("Missing Android NDK linker: ${linker}")
+      final String cargoVersion = providers.exec {
+        commandLine rustCargo, '--version'
+      }.standardOutput.asText.get().trim()
+      if (!cargoVersion.startsWith("cargo ${requiredRustVersion} ")) {
+        throw new GradleException("Cargo ${requiredRustVersion} required, found ${cargoVersion}")
+      }
+      delete destination
+      environment "CARGO_TARGET_${target.toUpperCase(Locale.ROOT).replace('-', '_')}_LINKER", linker.absolutePath
+      environment 'MKRATE_PROTOCOL_VECTORS', protocolVectors.absolutePath
+    }
+    commandLine rustCargo, 'build', '--locked', '--release', '--package',
+      'mkrate-native-security-jni', '--target', target, '--manifest-path', rustManifest.absolutePath
+    doLast {
+      final File source = new File(rustWorkspace, "target/${target}/release/libmkrate_native_security_jni.so")
+      if (!source.isFile()) throw new GradleException("Rust JNI output missing: ${source}")
+      project.copy {
+        from source
+        into destination.parentFile
+        rename { destination.name }
+      }
+    }
+  }
+}
+
+final def buildMkrateRustAndroid = tasks.register('buildMkrateRustAndroid') {
+  group = 'build'
+  description = 'Build all M1 Android Rust JNI libraries'
+  dependsOn rustTasks
+  doLast {
+    final Set<String> supportedAbis = rustAndroidTargets.values().collect { it.abi } as Set
+    rustJniOutput.listFiles()?.findAll { it.isDirectory() && !supportedAbis.contains(it.name) }?.each { delete it }
+  }
+}
+
+android.sourceSets.main.jniLibs.srcDir rustJniOutput
+tasks.named('preBuild').configure { dependsOn buildMkrateRustAndroid }

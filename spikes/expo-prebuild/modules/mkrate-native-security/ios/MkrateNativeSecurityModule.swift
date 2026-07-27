@@ -8,6 +8,13 @@ public class MkrateNativeSecurityModule: Module {
       return capabilities()
     }
 
+    AsyncFunction("runCryptoPrimitiveConformanceAsync") { (_: String) in
+      return blocked(
+        probeId: "crypto-primitives",
+        reason: "Application-owned Rust primitive core is not linked or tested in an iOS release build"
+      )
+    }
+
     AsyncFunction("runCryptoConformanceAsync") { (_: String) in
       return blocked(
         probeId: "crypto-noise",
@@ -29,6 +36,7 @@ public class MkrateNativeSecurityModule: Module {
       "nativeBoundaryLinked": true,
       "privateMaterialCrossesJsBridge": false,
       "cryptoImplementation": "blocked:not-selected",
+      "noiseImplementation": "blocked:not-implemented",
       "vaultImplementation": "blocked:not-implemented",
       "releaseModeEvidence": false,
     ]

@@ -346,6 +346,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mkrate-native-security-jni"
+version = "0.0.0"
+dependencies = [
+ "base64ct",
+ "hex",
+ "mkrate-mobile-native-core",
+ "serde_json",
+]
+
+[[package]]
 name = "opaque-debug"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

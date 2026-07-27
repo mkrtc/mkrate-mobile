@@ -112,9 +112,13 @@ sharing restrictions, and a native bridge that exposes only capability/redacted
 probe results. An API 36 Android release APK compiled, installed, cold-launched,
 and linked the local module without app crash or sensitive app log output.
 
-Unresolved high-impact gaps remain: there is no native crypto/Noise or secure
-vault implementation; the Android APK uses non-production debug signing; no
-minimum-API device, iOS, Keychain/Keystore lifecycle, camera, APNs/FCM,
+An application-owned Rust primitive core now cross-compiles into a minimal
+Android JNI bridge whose build-time constants come from the verified relay
+artifact and whose public JNI result is redacted. This is build-only evidence,
+not runtime or production approval. Unresolved high-impact gaps remain: there
+is no opaque native Noise state or secure vault implementation; Android runtime
+execution is unproven; the APK uses non-production debug signing; no minimum-API
+device, iOS Rust linkage, Keychain/Keystore lifecycle, camera, APNs/FCM,
 background, backup/reinstall, or physical cryptographic evidence exists; and
 the local protocol tarball lacks public npm provenance.
 

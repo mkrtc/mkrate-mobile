@@ -3,6 +3,7 @@ import type { BindingScope, NativeProbeResult, NativeSecurityCapabilities } from
 
 declare class MkrateNativeSecurityModule extends NativeModule<Record<never, never>> {
   getCapabilities(): NativeSecurityCapabilities;
+  runCryptoPrimitiveConformanceAsync(fixtureSetDigestSha256: string): Promise<NativeProbeResult>;
   runCryptoConformanceAsync(fixtureSetDigestSha256: string): Promise<NativeProbeResult>;
   runVaultIsolationAsync(scopeA: BindingScope, scopeB: BindingScope): Promise<NativeProbeResult>;
 }

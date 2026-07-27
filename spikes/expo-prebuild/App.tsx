@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import MkrateNativeSecurity from './modules/mkrate-native-security/src/MkrateNativeSecurityModule';
-import type { NativeSecurityCapabilities } from './modules/mkrate-native-security/src/MkrateNativeSecurity.types';
+import type { NativeProbeResult, NativeSecurityCapabilities } from './modules/mkrate-native-security/src/MkrateNativeSecurity.types';
 import { artifactEvidence, probeMatrix, type ProbeStatus } from './src/probes/matrix';
 
 const statusColor: Record<ProbeStatus, string> = {
@@ -13,14 +13,25 @@ const statusColor: Record<ProbeStatus, string> = {
 
 export default function App() {
   const [native, setNative] = useState<NativeSecurityCapabilities | null>(null);
+  const [primitiveProbe, setPrimitiveProbe] = useState<NativeProbeResult | null>(null);
   const [nativeError, setNativeError] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      setNative(MkrateNativeSecurity.getCapabilities());
-    } catch {
-      setNativeError('Native module unavailable. Expo Go/web/debug fallback cannot produce security evidence.');
-    }
+    let active = true;
+    const runProbe = async () => {
+      try {
+        const capabilities = MkrateNativeSecurity.getCapabilities();
+        const result = await MkrateNativeSecurity.runCryptoPrimitiveConformanceAsync(artifactEvidence.fixtureDigest);
+        if (active) {
+          setNative(capabilities);
+          setPrimitiveProbe(result);
+        }
+      } catch {
+        if (active) setNativeError('Native module or Rust primitive probe unavailable. No native PASS may be claimed.');
+      }
+    };
+    void runProbe();
+    return () => { active = false; };
   }, []);
 
   return (
@@ -44,7 +55,12 @@ export default function App() {
           {native ? (
             <>
               <Text style={styles.detail}>{native.platform} {native.nativeBoundaryLinked ? 'linked' : 'not linked'} · secret bytes cross JS: no</Text>
-              <Text style={[styles.status, { color: statusColor.BLOCKED }]}>BLOCKED · crypto and vault not release-proven</Text>
+              {primitiveProbe ? (
+                <Text style={[styles.status, { color: statusColor[primitiveProbe.status] }]}>{primitiveProbe.status} · Rust primitive runtime self-test</Text>
+              ) : (
+                <Text style={[styles.status, { color: statusColor.BLOCKED }]}>BLOCKED · checking Rust primitive runtime self-test</Text>
+              )}
+              <Text style={[styles.status, { color: statusColor.BLOCKED }]}>BLOCKED · Noise handles and vault not release-proven</Text>
             </>
           ) : (
             <Text style={[styles.status, { color: statusColor.BLOCKED }]}>{nativeError ?? 'Checking native module…'}</Text>

@@ -11,10 +11,14 @@ class MkrateNativeSecurityModule : Module() {
       capabilities()
     }
 
+    AsyncFunction("runCryptoPrimitiveConformanceAsync") { _: String ->
+      runPrimitiveConformance()
+    }
+
     AsyncFunction("runCryptoConformanceAsync") { _: String ->
       blocked(
         probeId = "crypto-noise",
-        reason = "Application-owned native crypto/Noise implementation has not passed release-mode Android conformance",
+        reason = "Rust primitive self-test is separate; opaque Noise state and release-mode Android conformance remain blocked",
       )
     }
 
@@ -30,10 +34,42 @@ class MkrateNativeSecurityModule : Module() {
     "platform" to "android",
     "nativeBoundaryLinked" to true,
     "privateMaterialCrossesJsBridge" to false,
-    "cryptoImplementation" to "blocked:not-selected",
+    "cryptoImplementation" to "rust-primitives:jni-self-test-required",
+    "noiseImplementation" to "blocked:not-implemented",
     "vaultImplementation" to "blocked:not-implemented",
     "releaseModeEvidence" to false,
   )
+
+  private fun runPrimitiveConformance(): Map<String, Any> = try {
+    if (MkrateNativeSecurityBridge.runPrimitiveProbe() == 1) {
+      mapOf(
+        "probeId" to "crypto-primitives",
+        "status" to "PASS",
+        "platform" to "android",
+        "evidenceKind" to "native-runtime-self-test",
+        "reason" to "All canonical Rust primitive checks passed inside the JNI boundary",
+        "secretMaterialIncluded" to false,
+      )
+    } else {
+      mapOf(
+        "probeId" to "crypto-primitives",
+        "status" to "FAIL",
+        "platform" to "android",
+        "evidenceKind" to "native-runtime-self-test",
+        "reason" to "One or more canonical Rust primitive checks failed",
+        "secretMaterialIncluded" to false,
+      )
+    }
+  } catch (_: LinkageError) {
+    mapOf(
+      "probeId" to "crypto-primitives",
+      "status" to "FAIL",
+      "platform" to "android",
+      "evidenceKind" to "native-runtime-self-test",
+      "reason" to "Application-owned Rust JNI library failed to load",
+      "secretMaterialIncluded" to false,
+    )
+  }
 
   private fun blocked(probeId: String, reason: String): Map<String, Any> = mapOf(
     "probeId" to probeId,

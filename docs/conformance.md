@@ -20,9 +20,10 @@ This gate applies to any chosen:
 No production crypto/Noise or secure-vault implementation is selected. The
 M1 lab now contains an application-owned Rust feasibility core plus a
 Swift/Kotlin boundary that exposes only capabilities and redacted
-`PASS`/`FAIL`/`BLOCKED` probe results. Rust passes host conformance but is not
-yet platform-linked, so the native boundary deliberately continues to return
-`BLOCKED` for crypto/Noise and secure-vault probes.
+`PASS`/`FAIL`/`BLOCKED` probe results. Rust primitives now cross-compile and
+package behind a minimal Android JNI boundary, but device runtime execution,
+opaque Noise state, and secure vaults remain unproven. The combined
+crypto/Noise and vault probes therefore remain `BLOCKED`.
 
 ## Canonical inputs
 
@@ -38,8 +39,8 @@ with ten-class fixture digest
 The neutral bundle now includes exact signed transcript payload bytes, strict
 ZIP-215 rejection material, XX/IK prologue/payload vectors, and exact IK route
 AAD bytes so native code need not re-author canonical encoders.
-This is prepublication package/host evidence only. Public npm provenance and
-native release execution remain blocked.
+This is prepublication package evidence only. Public npm provenance and native
+platform runtime conformance remain blocked.
 
 ## Required fixture classes
 
@@ -71,15 +72,18 @@ Host crypto evidence is recorded in
 - package shape, exact local digest/source pin, epoch/version, and ten fixture
   classes: **PASS**;
 - strict TypeScript and host artifact/pairing/push/reconcile/binding-isolation
-  models: **PASS** (6 tests / 20 assertions);
+  models: **PASS** (6 tests / 22 assertions);
 - locked Rust 1.96.1 host conformance for strict Ed25519/ZIP-215 rejection,
   all-zero-rejecting X25519, exact BLAKE2b Noise XX/IK messages/transcripts/
   remote statics/payloads, five-word SAS, and route ChaChaPoly ciphertext/AAD
-  including tamper rejection: **PASS** (6 tests); test-only raw split is not an
-  approved production transport-state design or platform release linkage;
+  including tamper rejection, plus a generated-fixture JNI primitive self-test:
+  **PASS** (7 tests); test-only raw split is not an approved production
+  transport-state design;
 - Expo SDK dependency/config health: **PASS** (20/20 Expo Doctor);
-- Android native module autolinking and release compilation: **PASS** for
-  wiring only;
+- Android Rust/JNI cross-compilation and release packaging: **PASS** for
+  arm64-v8a and x86_64 build wiring only; both APK-contained ELFs expose only
+  the redacted probe entry point, use RELRO/BIND_NOW/non-executable stacks, and
+  depend only on `libc.so`/`libdl.so`; runtime execution remains **BLOCKED**;
 - Apple podspec/module metadata and clean-generated project inputs: present, but
   CocoaPods/Xcode discovery, parsing, compilation, and runtime linkage:
   **BLOCKED**;
@@ -91,12 +95,13 @@ Host crypto evidence is recorded in
 - hardened reduced-permission Android release: **PASS** for build/metadata/
   non-debuggable/signature/permission assertions, but physical install of this
   exact APK is **BLOCKED** after the device disconnected;
-- signing is non-production and no mandatory security behavior passed;
+- signing is non-production and no mandatory security behavior passed on a
+  device;
 - Android minimum API 30 and all crypto/vault/camera/push/lifecycle device
   evidence: **BLOCKED**;
 - iOS build/device evidence: **BLOCKED** off macOS; and
-- every mandatory platform crypto/vault/camera/lifecycle/push/release/device
-  probe: **BLOCKED**; host Rust feasibility is explicitly not a substitute.
+- every mandatory platform runtime crypto/Noise/vault/camera/lifecycle/push/
+  device probe: **BLOCKED**; host/build parity is explicitly not a substitute.
 
 ## Native/platform acceptance matrix
 

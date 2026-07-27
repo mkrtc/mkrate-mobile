@@ -8,7 +8,8 @@ This directory is a disposable native evidence lab. It is **not** the production
 - React Native `0.86.0`
 - React `19.2.3`
 - Bun `1.3.14`
-- Rust/Cargo `1.96.1`
+- Rust/Cargo `1.96.1`; Android targets `aarch64-linux-android` and `x86_64-linux-android`
+- Android NDK `27.1.12297006`; packaged ABIs `arm64-v8a` and `x86_64`
 - exploratory floors: iOS 17 and Android 11 / API 30
 - compile/target Android SDK 36
 - local prepublication `@mkrate/relay-protocol@0.1.1` artifact from relay commit `3a6982b302a58766e3aacd2cccfb6aa9a30a6003`
@@ -38,7 +39,7 @@ bun run native:release:android # exits BLOCKED when SDK/device evidence is absen
 bun run native:release:ios     # exits BLOCKED off macOS
 ```
 
-`verify` covers package integrity, protocol epoch/version and ten fixture classes, locked Rust formatting/tests/Clippy, strict TypeScript, host probe tests, dependency alignment, and Expo Doctor. It does not compile or link the Rust core into native release binaries.
+`verify` covers package integrity, protocol epoch/version and ten fixture classes, locked Rust workspace formatting/tests/Clippy, strict TypeScript, host probe tests, dependency alignment, and Expo Doctor. `native:release:android` additionally cross-compiles and packages the Rust JNI bridge.
 
 ## Current evidence boundary
 
@@ -58,10 +59,10 @@ Host tests currently prove only:
 - X25519 fixture public-key parity and fail-closed all-zero shared-secret rejection;
 - exact BLAKE2b Noise XX/IK message, transcript, remote-static, payload, and five-word SAS parity.
 
-The Rust core is application-owned feasibility code with no JavaScript API, but it is not yet linked through Swift/Kotlin and is not audited or production approved. Route transport ciphertext/AAD host parity now passes through test-only zeroized split keys; opaque production transport state, native handle lifetime, release-mode platform compilation, secure vaults, and device lifecycle evidence remain `BLOCKED`. The local Swift/Kotlin module therefore continues to report crypto/Noise and secure-vault probes as `BLOCKED`.
+The Rust core is application-owned feasibility code and is not audited or production approved. A tiny Android JNI bridge now cross-compiles for both supported 64-bit ABIs and returns only a redacted primitive self-test success code; canonical constants are generated from the verified relay artifact at build time. No key, message, signature, or Noise state crosses JNI or JavaScript. Runtime execution on Android, all Apple linkage, opaque Noise handles, secure vaults, and device lifecycle evidence remain `BLOCKED`. Route transport parity still uses test-only zeroized raw split keys and is not an approved production transport design.
 
 ## Current Linux / Android evidence
 
 A checksum-verified Android command-line toolset and isolated user-local SDK now provide platform/build-tools 36, NDK 27.1.12297006, CMake 3.22.1, and JDK 17. A baseline release APK compiled, installed, and cold-launched on a locked verified-boot Samsung API 36 physical device; the Kotlin module linked and returned intentionally blocked security capabilities. A later hardened APK reduced permissions to Internet plus the app-private dynamic-receiver permission and passed release artifact assertions, but the phone disconnected before that exact APK could be installed. Both APKs use non-production debug signing.
 
-This is release-wiring evidence only. Minimum API 30, crypto/vault/camera/push/background behavior, reinstall/backup, production signing, and binary reproducibility remain BLOCKED. iOS pods/Xcode/signing/Keychain/APNs/camera/device evidence still requires macOS and devices.
+The current build-only release APK is restricted to `arm64-v8a`/`x86_64`, is non-debuggable, retains only Internet plus the app-private receiver permission, and contains hardened Rust JNI ELFs with the expected export and only `libc.so`/`libdl.so` dependencies. This still does not execute the probe. Minimum API 30, Android runtime crypto/Noise/vault/camera/push/background behavior, reinstall/backup, production signing, and binary reproducibility remain BLOCKED. iOS pods/Xcode/Rust linkage/signing/Keychain/APNs/camera/device evidence still requires macOS and devices.

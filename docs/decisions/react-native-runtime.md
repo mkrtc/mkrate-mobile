@@ -76,8 +76,9 @@ The approved disposable lab provides:
 - exploratory iOS 17 and Android 11/API 30 floors with Android compile/target 36;
 - clean-generated, ignored `ios/` and `android/` projects;
 - declarative config/plugin changes and an application-owned Swift/Kotlin
-  security boundary; Android autolinking/compilation is proven, while the Apple
-  podspec/module metadata is only an uncompiled input and remains `BLOCKED`;
+  security boundary; Android autolinking plus arm64/x86_64 Rust JNI release
+  packaging is proven build-only, while runtime execution remains `BLOCKED`;
+  the Apple podspec/module metadata is only an uncompiled input;
 - exact local consumption of the clean relay artifact from commit
   `3a6982b302a58766e3aacd2cccfb6aa9a30a6003` (`0.1.1`) without copied schemas; and
 - passing package, TypeScript, host model, dependency, Expo config, and Expo
@@ -88,12 +89,12 @@ The approved disposable lab provides:
   release build with artifact assertions (non-production debug signing; exact
   hardened APK physical install still pending).
 
-This evidence is package/host/static-generation/release-wiring scope only. Native crypto/Noise,
-secure vault, camera/SAS UX, lifecycle WebSocket, APNs/FCM, native release
-fixtures, physical-device behavior, and signed iOS/Android builds remain
-`BLOCKED`. The candidate currently exposes no private material or Noise state to
-JavaScript and deliberately reports unimplemented native security probes as
-`BLOCKED`.
+This evidence is package/host/static-generation/release-build scope only. The
+Android Rust primitive bridge returns only a redacted result; its runtime,
+opaque Noise state, secure vault, camera/SAS UX, lifecycle WebSocket, APNs/FCM,
+physical-device behavior, and signed iOS/Android builds remain `BLOCKED`. The
+candidate exposes no private material or Noise state through JNI or JavaScript
+and deliberately keeps combined crypto/Noise and vault probes `BLOCKED`.
 
 ## Consequence while open
 

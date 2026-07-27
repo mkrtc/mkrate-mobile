@@ -34,8 +34,10 @@ Completed or partially completed:
 - exploratory iOS 17 / Android 11/API 30 floors and no-telemetry M1 policy;
 - strict host models for pairing input, content-free push, ordered reconcile,
   desktop acknowledgment, no offline queue, and two-desktop namespace isolation;
-- Expo dependency/config health plus Android native module autolinking and
-  release compilation proven; Apple CocoaPods/Xcode linkage remains blocked;
+- application-owned Rust host primitives/Noise vectors pass canonical tests;
+- Android native module autolinking plus arm64/x86_64 Rust JNI release packaging
+  and ELF hardening checks pass build-only; Android runtime and Apple linkage
+  remain blocked;
 - two-run same-host clean CNG source-tree determinism proven; and
 - one Android API 36 baseline release APK compiled, installed, cold-launched,
   and linked the local Kotlin boundary; the current hardened reduced-permission

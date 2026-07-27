@@ -17,7 +17,7 @@
     "test": "bun test src scripts",
     "toolchain:check": "node scripts/check-toolchain.mjs",
     "protocol:verify": "node scripts/verify-protocol-artifact.mjs",
-    "native-core:verify": "cargo fmt --manifest-path native-core/Cargo.toml -- --check && cargo test --locked --manifest-path native-core/Cargo.toml && cargo clippy --locked --manifest-path native-core/Cargo.toml --all-targets -- -D warnings && cargo build --locked --release --manifest-path native-core/Cargo.toml",
+    "native-core:verify": "cargo fmt --manifest-path native-core/Cargo.toml -- --check && cargo test --locked --workspace --manifest-path native-core/Cargo.toml && cargo clippy --locked --workspace --manifest-path native-core/Cargo.toml --all-targets -- -D warnings && cargo build --locked --release --workspace --manifest-path native-core/Cargo.toml",
     "expo:check": "expo install --check && expo-doctor",
     "prebuild": "expo prebuild --clean --no-install --platform all",
     "prebuild:compare": "node scripts/compare-prebuild.mjs",

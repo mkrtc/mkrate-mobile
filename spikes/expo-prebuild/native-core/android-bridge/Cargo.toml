@@ -1,0 +1,26 @@
+[package]
+name = "mkrate-native-security-jni"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.96"
+license = "Apache-2.0"
+description = "Minimal Android JNI boundary for the disposable M1 native evidence lab"
+publish = false
+build = "build.rs"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+mkrate-mobile-native-core = { path = ".." }
+
+[build-dependencies]
+base64ct = { version = "=1.8.3", features = ["alloc"] }
+hex = "=0.4.3"
+serde_json = "=1.0.151"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = "deny"

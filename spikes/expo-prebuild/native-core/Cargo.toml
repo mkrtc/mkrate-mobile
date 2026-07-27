@@ -7,12 +7,16 @@ license = "Apache-2.0"
 description = "Disposable M1 native crypto/Noise feasibility core; not production approved"
 publish = false
 
+[workspace]
+members = ["android-bridge"]
+resolver = "3"
+
 [lib]
 crate-type = ["rlib", "staticlib"]
 
 [dependencies]
 bip39 = "=2.2.2"
-ed25519-dalek = "=3.0.0"
+ed25519-dalek = { version = "=3.0.0", default-features = false, features = ["fast", "zeroize"] }
 x25519-dalek = "=3.0.0"
 zeroize = "=1.9.0"
 
