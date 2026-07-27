@@ -10,8 +10,11 @@
   "include": [
     "App.tsx",
     "index.ts",
+    "prototype-index.ts",
     "src/**/*.ts",
-    "modules/**/*.ts"
+    "src/**/*.tsx",
+    "modules/**/*.ts",
+    "modules/**/*.tsx"
   ],
   "exclude": [
     "android",

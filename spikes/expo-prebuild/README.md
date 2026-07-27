@@ -41,6 +41,12 @@ bun run native:release:ios     # exits BLOCKED off macOS
 
 `verify` covers package integrity, protocol epoch/version and ten fixture classes, locked Rust workspace formatting/tests/Clippy, strict TypeScript, host probe tests, dependency alignment, and Expo Doctor. `native:release:android` additionally cross-compiles and packages the Rust JNI bridge.
 
+### Product UI prototype entry
+
+The default `index.ts` / `App.tsx` path remains the technical evidence dashboard. The independently reviewed screen-by-screen product visual prototype uses `prototype-index.ts` as a separate Metro entry graph; build it explicitly with `ENTRY_FILE=prototype-index.ts` and `EXPO_PUBLIC_MKRATE_UI_PROTOTYPE=1`. Prototype APK bundle checks must reject evidence/native-security strings. The prototype is not an M2 scaffold and makes no pairing, camera, credential, or release-readiness claim.
+
+Screen 1 is the system-theme-aware desktop connection entry screen only. Its actions intentionally remain unimplemented until their destination screens are reviewed in sequence.
+
 ## Current evidence boundary
 
 Clean post-commit records:
