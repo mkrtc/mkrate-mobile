@@ -27,7 +27,7 @@ export const artifactEvidence = Object.freeze({
 export const probeMatrix: readonly ProbeEvidence[] = Object.freeze([
   { id: 'crypto-noise', title: 'Crypto + Noise XX/IK', host: 'BLOCKED', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Application-owned native Rust/Swift/Kotlin implementation is not selected or release-proven.' },
   { id: 'secure-vault', title: 'Per-binding secure vault', host: 'BLOCKED', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Keystore/Keychain wrapping, reinstall purge, backup, and device isolation require native device evidence.' },
-  { id: 'pairing-input', title: 'QR + manual pairing', host: 'PASS', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Canonical parser tests pass; camera permission and SAS UI require release/device evidence.' },
+  { id: 'pairing-input', title: 'QR + manual pairing', host: 'PASS', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Android physical QR input passes in the prototype; manual SAS, completed pairing, and all iOS device evidence remain blocked.' },
   { id: 'transport-lifecycle', title: 'Wake, reconnect, reconcile', host: 'PASS', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Pure state model passes; OS lifecycle/WebSocket behavior is not release-proven.' },
   { id: 'push-wakeup', title: 'Content-free push wake-up', host: 'PASS', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Strict wake-hint parser passes; APNs/FCM delivery and token rotation need credentials/devices.' },
   { id: 'clean-release-conformance', title: 'Clean generation + release fixtures', host: 'PASS', android: 'BLOCKED', ios: 'BLOCKED', reason: 'Same-host committed clean generation is deterministic; native canonical release fixtures remain unimplemented.' },

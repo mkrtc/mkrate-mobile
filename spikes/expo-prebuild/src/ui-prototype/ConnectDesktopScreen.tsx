@@ -1,64 +1,14 @@
 import { useMemo } from 'react';
-import { Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { type PrototypePalette, usePrototypeTheme } from './theme';
 
-type Palette = {
-  canvas: string;
-  surface: string;
-  illustrationSurface: string;
-  text: string;
-  primary: string;
-  primaryPressed: string;
-  accentText: string;
-  violet: string;
-  muted: string;
-  border: string;
-  stage: string;
-  companionSurface: string;
-  secondaryPressed: string;
-  trustSurface: string;
-  onPrimary: string;
+type ConnectDesktopScreenProps = {
+  onScanQr: () => void;
 };
 
-const lightColors: Palette = {
-  canvas: '#F6F7FB',
-  surface: '#FFFFFF',
-  illustrationSurface: '#FFFFFF',
-  text: '#0A0F1F',
-  primary: '#2452FF',
-  primaryPressed: '#173FD8',
-  accentText: '#2452FF',
-  violet: '#7C5CFF',
-  muted: '#657087',
-  border: '#E2E6EF',
-  stage: '#0A0F1F',
-  companionSurface: '#E9EDFF',
-  secondaryPressed: '#EDF0F7',
-  trustSurface: '#E9EDFF',
-  onPrimary: '#FFFFFF',
-};
-
-const darkColors: Palette = {
-  canvas: '#080C16',
-  surface: '#141A29',
-  illustrationSurface: '#FFFFFF',
-  text: '#F7F8FC',
-  primary: '#3F60F2',
-  primaryPressed: '#3150D7',
-  accentText: '#8EA5FF',
-  violet: '#8B70FF',
-  muted: '#AAB3C5',
-  border: '#2A3242',
-  stage: '#11182A',
-  companionSurface: '#182348',
-  secondaryPressed: '#1D2536',
-  trustSurface: '#182348',
-  onPrimary: '#FFFFFF',
-};
-
-export default function ConnectDesktopScreen() {
-  const scheme = useColorScheme();
-  const colors = scheme === 'dark' ? darkColors : lightColors;
+export default function ConnectDesktopScreen({ onScanQr }: ConnectDesktopScreenProps) {
+  const { colors, scheme } = usePrototypeTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
@@ -132,9 +82,9 @@ export default function ConnectDesktopScreen() {
 
         <View style={styles.actions}>
           <Pressable
-            accessibilityHint="Opens the QR scanner in a later prototype step"
+            accessibilityHint="Opens the QR scanner"
             accessibilityRole="button"
-            onPress={() => undefined}
+            onPress={onScanQr}
             style={({ pressed }) => [styles.primaryButton, pressed && styles.primaryPressed]}
           >
             <View style={styles.scanIcon}>
@@ -167,7 +117,7 @@ export default function ConnectDesktopScreen() {
   );
 }
 
-const createStyles = (colors: Palette) => StyleSheet.create({
+const createStyles = (colors: PrototypePalette) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.canvas },
   content: { flexGrow: 1, justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 22, paddingBottom: 24, gap: 28 },
   header: { minHeight: 44, flexDirection: 'row', alignItems: 'center' },

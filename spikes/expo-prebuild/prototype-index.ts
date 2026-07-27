@@ -1,5 +1,5 @@
 import { registerRootComponent } from 'expo';
 
-import ConnectDesktopScreen from './src/ui-prototype/ConnectDesktopScreen';
+import PrototypeApp from './src/ui-prototype/PrototypeApp';
 
-registerRootComponent(ConnectDesktopScreen);
+registerRootComponent(PrototypeApp);

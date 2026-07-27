@@ -26,6 +26,7 @@
       "package": "com.mkrate.spike.prebuild",
       "versionCode": 1,
       "blockedPermissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -58,6 +59,15 @@
             ],
             "usesCleartextTraffic": false
           }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Mkrate to scan a desktop pairing QR code",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
         }
       ],
       "./plugins/withMkrateSecurity"
