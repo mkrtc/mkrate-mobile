@@ -62,15 +62,15 @@ record, connection, cache key, notification route, deep link, and event
 identity MUST be namespaced by:
 
 ```text
-(deploymentId, desktopInstanceId, bindingId)
+(deploymentId, instanceId, bindingId)
 ```
 
 - `deploymentId` is a stable identifier issued by a Bridge deployment the
   first time it runs, used to detect when a custom URL now points at a
   different or rebuilt deployment (see the connection-state model in
   [pairing.md](pairing.md)).
-- `desktopInstanceId` identifies one connected Desktop application instance
-  within that deployment.
+- `instanceId` identifies one connected Desktop application instance within
+  that deployment.
 - `bindingId` identifies one mobile-installation-to-desktop-instance pairing
   within that deployment and desktop instance.
 
@@ -91,8 +91,9 @@ cross-deployment data merges that erase provenance.
 3. **Secure binding store** — platform-secured, Bridge-issued opaque tokens,
    isolated per binding.
 4. **Protocol adapter** — consumes a pinned canonical Bridge protocol
-   artifact (future `@mkrate/bridge-protocol`); it does not reproduce
-   schemas or encoders locally.
+   artifact (`@mkrate/bridge-protocol`, currently vendored as the exact
+   `vendor/mkrate-bridge-protocol-1.0.0.tgz` vertical-slice artifact); it
+   does not reproduce schemas or encoders locally.
 5. **Bridge session transport** — a WSS connection to the configured Bridge
    URL, authenticated with the stored per-binding token.
 6. **Event replica** — a read-optimized, desktop-derived ordered timeline
@@ -164,6 +165,7 @@ supports it.
 - concrete secure storage, camera, WebSocket/background, and push libraries;
 - notification provider and payload design;
 - local database technology and retention limits; and
-- distribution of the canonical Bridge protocol artifact.
+- publication/distribution channel beyond the current vendored canonical
+  Bridge protocol artifact.
 
 These are decisions, not implementation gaps to fill implicitly.

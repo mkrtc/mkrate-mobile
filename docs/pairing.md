@@ -39,9 +39,11 @@ submit an enrollment code.
    displays the requesting device's name and any other safe context.
 4. A desktop user explicitly approves or rejects the request.
 5. On approval, the Bridge mints a fresh opaque per-binding token, stores
-   only its salted hash plus non-secret binding metadata, and returns the raw
-   token to mobile exactly once. Mobile stores it in platform secure storage
-   and shows the desktop identity before entering the authenticated state.
+   only its canonical domain-separated SHA-256 token hash/verifier plus
+   non-secret binding metadata, and returns the raw token to mobile exactly
+   once. Mobile never proposes the token; it stores the Bridge-issued token in
+   platform secure storage and shows the desktop identity before entering the
+   authenticated state.
 
 Scanning a QR code alone is insufficient authorization.
 
@@ -87,7 +89,7 @@ url-entry → tls-validating → enrolling → pending-approval → authenticate
 | `resync-required` | Reconnected, but the stored replay cursor is unknown, expired, pruned, or failed integrity checks; a desktop-authored snapshot is required (see [event-contract.md](event-contract.md)). |
 | `revoked` | The desktop or Bridge has revoked this binding's token; the client MUST discard local secrets for it and requires fresh enrollment. |
 | `token-expired` | The token's bounded lifetime elapsed without rotation; the client requires rotation or fresh enrollment. |
-| `deployment-mismatch` | The Bridge reachable at this URL reports a different `deploymentId` than the one this binding was created against (e.g., the domain now points at a different or rebuilt deployment); the client MUST NOT use the stored token against a mismatched deployment and must surface this distinctly from a simple connectivity failure. |
+| `deployment-mismatch` | The Bridge reachable at this URL reports a different canonical `deploymentId` than the one this binding was created against (e.g., the domain now points at a different or rebuilt deployment); the client MUST NOT use the stored token for its `(deploymentId, instanceId, bindingId)` tuple against a mismatched deployment and must surface this distinctly from a simple connectivity failure. |
 
 The UI MUST make every non-`authenticated` state visibly distinct and MUST
 NOT present `enrolling` or `pending-approval` as connected, or a

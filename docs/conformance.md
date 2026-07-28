@@ -34,12 +34,13 @@ forward.
 
 ## Canonical inputs
 
-A future Bridge protocol repository is the sole canonical owner of protocol
-schemas, encoders, token/enrollment semantics, security limits, safe ranges,
-and fixtures, distributed as a version-pinned `@mkrate/bridge-protocol`
-package. **No such package exists or has been published yet.** The client
-MUST consume a separately approved, version-pinned distribution artifact when
-one exists. It MUST NOT copy schemas or fixture logic into this repository.
+The Bridge protocol package is the sole canonical owner of protocol schemas,
+encoders, token/enrollment semantics, security limits, safe ranges, and
+fixtures, distributed as a version-pinned `@mkrate/bridge-protocol` package.
+For the current vertical slice, Mobile consumes the exact vendored artifact
+`vendor/mkrate-bridge-protocol-1.0.0.tgz` and verifies it against the root
+artifact lock; external publication remains a separate release decision. It
+MUST NOT copy schemas or fixture logic into this repository.
 
 ## Required fixture classes
 
@@ -66,12 +67,13 @@ artifact, not this document.
 
 ## Current status (2026-07-28)
 
-No Bridge protocol package, native token-storage implementation, or
-enrollment UI exists yet. The historical evidence referenced above proves
-only Expo/React Native native-module feasibility against the retired
-relay/Noise design (see the runtime decision brief); it does not establish
-any pass/fail state for the fixture classes above, all of which remain
-**not started**.
+A canonical Bridge protocol artifact now exists for the local vertical slice
+and the headless client consumes it directly. Native token-storage
+implementation and enrollment UI still do not exist. The historical evidence
+referenced above proves only Expo/React Native native-module feasibility
+against the retired relay/Noise design (see the runtime decision brief); it
+does not establish any pass/fail state for native storage, UI, TLS/device, or
+store-release fixture classes.
 
 ## Native/platform acceptance matrix
 

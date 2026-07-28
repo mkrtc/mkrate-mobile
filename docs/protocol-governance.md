@@ -15,16 +15,17 @@ for all wire-level behavior, including:
 
 The canonical protocol package is **`@mkrate/bridge-protocol`**. It
 supersedes the earlier `@mkrate/relay-protocol` line, which described the now
-superseded opaque end-to-end-encrypted relay/Noise design. **No
-`@mkrate/bridge-protocol` package exists or has been published yet**, and
-none of the earlier `@mkrate/relay-protocol` fixtures or schemas carry
-forward as normative for the Bridge model.
+superseded opaque end-to-end-encrypted relay/Noise design. For the current
+local vertical slice, Mobile consumes the exact vendored
+`@mkrate/bridge-protocol` 1.0.0 artifact and verifies it through the root
+artifact lock; package publication remains separate. None of the earlier
+`@mkrate/relay-protocol` fixtures or schemas carry forward as normative for
+the Bridge model.
 
 Mkrate Mobile documents client requirements but does not own a parallel
-protocol. If this repository conflicts with the pinned canonical protocol
-once one exists, implementation must stop and the inconsistency must be
-resolved through an explicit canonical protocol change and compatibility
-review.
+protocol. If this repository conflicts with the pinned canonical protocol,
+implementation must stop and the inconsistency must be resolved through an
+explicit canonical protocol change and compatibility review.
 
 ## No schema copying
 

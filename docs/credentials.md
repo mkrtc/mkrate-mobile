@@ -7,7 +7,7 @@ distinct binding scoped to one Bridge deployment and one desktop instance
 within it:
 
 ```text
-(deviceId, deploymentId, desktopInstanceId, bindingId)
+(deviceId, deploymentId, instanceId, bindingId)
 ```
 
 The binding owns exactly one:
@@ -48,17 +48,19 @@ Tokens MUST NOT cross into ordinary async storage, logs, crash reports,
 analytics, clipboard, notifications, or exported session backups. Public,
 non-secret binding metadata (desktop instance name, Bridge URL,
 `deploymentId`, expiry) may use an application database if it remains scoped
-by `deploymentId`, `desktopInstanceId`, and `bindingId`.
+by canonical `deploymentId`, `instanceId`, and `bindingId`.
 
 ## Bridge-side storage
 
 The Bridge issues each token once, at approval time, and returns the raw
-value to mobile exactly once. The Bridge itself MUST NOT retain the raw
-token: it stores only a salted hash (verifier) of the token plus non-secret
-binding metadata (device name, issued/last-used/expiry timestamps, rotation
-count). Bridge logging around enrollment, approval, rotation, and revocation
-is metadata-only — it MUST NOT log token values or session/tool/file payload
-content.
+value to mobile exactly once. Clients never propose or mint binding tokens.
+The Bridge itself MUST NOT retain the raw token: it stores only the canonical
+domain-separated SHA-256 token hash/verifier (`hashBridgeToken`, domain
+`mkrate-bridge/token-hash/v1`) plus non-secret binding metadata (device name,
+issued/last-used/expiry timestamps, rotation count). This is not a salted
+hash and the raw token is not part of logs or ordinary storage. Bridge logging
+around enrollment, approval, rotation, and revocation is metadata-only — it
+MUST NOT log token values or session/tool/file payload content.
 
 ## Creation and activation
 
@@ -76,8 +78,8 @@ through an authenticated Bridge flow. It requires:
 1. a fresh token minted by the Bridge;
 2. proof under the currently valid token, or a fresh enrollment ceremony if
    the prior token already expired or was revoked;
-3. a new expiry/rotation epoch bound to the Bridge deployment, desktop
-   instance, and binding identity;
+3. a new expiry/rotation epoch bound to the canonical `deploymentId`,
+   `instanceId`, and `bindingId`;
 4. atomic activation with explicit acknowledgement; and
 5. invalidation of the superseded token's verifier once rotation completes.
 

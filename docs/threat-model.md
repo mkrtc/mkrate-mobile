@@ -93,9 +93,11 @@ cryptographic layer this design does not build.
   issues a token. Scanning a QR code or submitting a manual code alone is
   never sufficient authorization.
 - The Bridge issues a fresh opaque token only after approval, scoped to
-  exactly one `(deviceId, deploymentId, desktopInstanceId, bindingId)` tuple;
-  no wildcard or cross-desktop/cross-deployment authority exists.
-- The Bridge stores only a salted hash of each token plus non-secret binding
+  exactly one `(deviceId, deploymentId, instanceId, bindingId)` tuple; no
+  wildcard or cross-desktop/cross-deployment authority exists, and the client
+  never proposes token material.
+- The Bridge stores only the canonical domain-separated SHA-256 hash/verifier
+  of each token (`mkrate-bridge/token-hash/v1`) plus non-secret binding
   metadata; the raw token is returned to the mobile client exactly once.
 
 ### Transport and protocol

@@ -1,0 +1,27 @@
+{
+  "name": "@mkrate/bridge-v1-headless-spike",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Disposable non-UI headless trusted Bridge v1 client used to prove the wire contract before the real vertical slice; not the production Mkrate mobile app",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "packageManager": "bun@1.3.14",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests",
+    "artifact:verify": "bun run scripts/verify-artifact.ts",
+    "cli": "bun run src/cli.ts",
+    "verify": "bun run artifact:verify && bun run typecheck && bun run test"
+  },
+  "dependencies": {
+    "@mkrate/bridge-protocol": "file:../../vendor/mkrate-bridge-protocol-1.0.0.tgz"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.14",
+    "typescript": "5.9.3"
+  }
+}

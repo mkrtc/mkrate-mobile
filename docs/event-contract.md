@@ -17,12 +17,12 @@ reload, snapshot, compaction, or conflict resolution.
 Every persisted event has immutable identity:
 
 ```text
-(deploymentId, desktopInstanceId, sessionId, eventId)
+(deploymentId, instanceId, sessionId, eventId)
 ```
 
 - `deploymentId` identifies the self-hosted Bridge deployment the desktop is
   connected through.
-- `desktopInstanceId` identifies the owning authoritative desktop within that
+- `instanceId` identifies the owning authoritative desktop within that
   deployment.
 - `sessionId` is unique within that desktop namespace.
 - `eventId` is stable and unique within that session.
@@ -42,7 +42,7 @@ sequence because clocks can skew. Two different events with the same sequence,
 or one identity with different immutable content, is a protocol/integrity
 conflict and triggers resync; the client MUST NOT choose by timestamp.
 
-Cursors are opaque and scoped to `(deploymentId, desktopInstanceId, sessionId)`.
+Cursors are opaque and scoped to `(deploymentId, instanceId, sessionId)`.
 They MUST NOT be reused across Bridge deployments, desktops, or sessions.
 
 ## Immutable event envelope
@@ -141,7 +141,7 @@ For each session the mobile replica stores the last contiguous `sequence` and
 corresponding `cursor` transactionally with events.
 
 1. Validate desktop/session namespace, schema, identity, and signature/channel.
-2. If `(deploymentId, desktopInstanceId, sessionId, eventId)` exists with identical immutable
+2. If `(deploymentId, instanceId, sessionId, eventId)` exists with identical immutable
    content, treat it as a duplicate and make no visible duplicate.
 3. If identity exists with different content, or sequence is already occupied
    by another event, quarantine the conflicting data and start snapshot/resync.
@@ -163,7 +163,7 @@ replays events after it, including all visible failures. Replay is idempotent.
 If the cursor is unknown, expired, pruned, from another namespace, or integrity
 checks fail, mobile requests a desktop-authored snapshot. A snapshot includes:
 
-- owning `deploymentId`, `desktopInstanceId`, and `sessionId`;
+- owning `deploymentId`, `instanceId`, and `sessionId`;
 - snapshot version/base cursor and the covered sequence range;
 - ordered immutable event material or a canonical retained representation;
 - explicit retention/redaction tombstones where history is unavailable; and
