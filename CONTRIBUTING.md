@@ -29,7 +29,7 @@ Contributions are licensed under the [Apache License 2.0](LICENSE).
 - Use relative Markdown links within the repository.
 - Use normative **MUST**, **MUST NOT**, **SHOULD**, and **MAY** only for behavior
   that is intended to become an acceptance gate.
-- Keep authority scoped by `deploymentId` and `desktopInstanceId`; examples
+- Keep authority scoped by `deploymentId` and `instanceId`; examples
   must not imply a global account, a central Mkrate-hosted Bridge, or a
   cross-deployment credential.
 - Include failure, timeout, rejection, revocation, reinstall, reconnect, and

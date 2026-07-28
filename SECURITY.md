@@ -45,9 +45,10 @@ considered beta-ready unless they:
    **explicit desktop approval**, then mint a Bridge-issued opaque per-binding
    token (never a client-derived cryptographic credential);
 4. keep every issued token in platform secure storage on the phone and store
-   only a salted hash of it, plus non-sensitive metadata, on the Bridge;
-5. isolate authority by `(deviceId, deploymentId, desktopInstanceId,
-   bindingId)` so no binding, token, or approval on one Bridge deployment or
+   only `SHA-256(UTF-8("mkrate-bridge/token-hash/v1") || tokenBytes)`, plus
+   non-sensitive metadata, on the Bridge;
+5. isolate authority by `(deviceId, deploymentId, instanceId, bindingId)` so
+   no binding, token, or approval on one Bridge deployment or
    desktop instance grants authority over another;
 6. support bounded token expiry, rotation, and immediate desktop-initiated
    revocation, and fail closed on an expired, revoked, or
