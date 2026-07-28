@@ -2,48 +2,56 @@
 
 ## Canonical ownership
 
-The Mkrate Relay repository is the canonical source of truth for all wire-level
-behavior, including:
+A future, separate Mkrate Bridge repository is the canonical source of truth
+for all wire-level behavior, including:
 
-- control/binary schemas and strict decoders;
-- canonical encoders and signed/transcript payloads;
-- Noise handshake/stream constructions and confirmations;
+- control schemas and strict decoders;
+- canonical encoders;
+- enrollment, approval, and token issuance/rotation/revocation semantics;
 - identity, epoch, replay, limits, and error semantics;
 - ordered event envelopes, request delivery outcomes, snapshots, and cursors;
 - security limits and safe configuration ranges; and
 - positive/negative conformance fixtures.
 
-Mkrate Mobile documents client requirements but does not own a parallel protocol.
-If this repository conflicts with the pinned canonical protocol, implementation
-must stop and the inconsistency must be resolved through an explicit canonical
-protocol change and compatibility review.
+The canonical protocol package is **`@mkrate/bridge-protocol`**. It
+supersedes the earlier `@mkrate/relay-protocol` line, which described the now
+superseded opaque end-to-end-encrypted relay/Noise design. **No
+`@mkrate/bridge-protocol` package exists or has been published yet**, and
+none of the earlier `@mkrate/relay-protocol` fixtures or schemas carry
+forward as normative for the Bridge model.
+
+Mkrate Mobile documents client requirements but does not own a parallel
+protocol. If this repository conflicts with the pinned canonical protocol
+once one exists, implementation must stop and the inconsistency must be
+resolved through an explicit canonical protocol change and compatibility
+review.
 
 ## No schema copying
 
-Clients MUST NOT copy, hand-transcribe, regenerate independently, or “temporarily”
-fork relay schemas, encoders, constants, transcript builders, or fixtures into
-the mobile tree. Copying creates silent drift in security-critical byte contracts
-and is not an acceptable bootstrap shortcut.
+Clients MUST NOT copy, hand-transcribe, regenerate independently, or
+“temporarily” fork Bridge schemas, encoders, constants, or fixtures into the
+mobile tree. Copying creates silent drift in security-critical byte
+contracts and is not an acceptable bootstrap shortcut.
 
-Generated client bindings are allowed only when generation is deterministic from
-the pinned canonical artifact, provenance is retained, and CI verifies the
-result. Generated output must not become an independently edited source of truth.
+Generated client bindings are allowed only when generation is deterministic
+from the pinned canonical artifact, provenance is retained, and CI verifies
+the result. Generated output must not become an independently edited source
+of truth.
 
 ## Pinned distribution prerequisite
 
-The approved target channel is the public exact-versioned
-`@mkrate/relay-protocol` npm package built and staged by `mkrate-relay` through
-GitHub OIDC, npm provenance, immutable tag/version checks, exact tarball digest,
-and human 2FA approval. The relay repository now implements the compiled package,
-ten-class fixture bundle, reproducible pack gate, and inert staged-publication
-workflow. **No package has been published yet.** Registry provenance and the
-first-publication ceremony therefore remain release blockers.
+The approved target channel is a public, exact-versioned
+`@mkrate/bridge-protocol` npm package, published with GitHub OIDC, npm
+provenance, immutable tag/version checks, exact tarball digest, and human
+approval, mirroring the publication discipline used for the retired relay
+package. **No package has been built, staged, or published under this name
+yet.** Registry provenance and the first-publication ceremony remain release
+blockers.
 
-The disposable M1 lab may consume a clean, checksum-pinned local `.tgz` solely
-for package-shape, host parser, and prepublication fixture evidence. Its
-`protocol-artifact.lock.json` records version, tarball digest, source commit,
-fixture digest, epoch/version, and the absence of registry provenance. This does
-not satisfy native or release conformance.
+Any disposable lab consuming a local, checksum-pinned artifact for
+package-shape or host-parser evidence MUST record its exact version, tarball
+digest, source commit, and the absence of registry provenance, and MUST NOT
+be described as satisfying native or release conformance.
 
 The final channel MUST provide:
 
@@ -60,26 +68,28 @@ fixture-set SHA-256, protocol epoch/version, and public provenance. A GitHub
 Release may only mirror the byte-identical npm tarball; it is not a second
 canonical channel.
 
-**Production client bootstrap remains blocked at the protocol adapter boundary
-until publication and provenance are independently verified.** The M1 lab may
-import the local artifact, but cannot ship or claim protocol/native readiness.
+**Production client bootstrap remains blocked at the protocol adapter
+boundary until `@mkrate/bridge-protocol` is published and its provenance is
+independently verified.**
 
 ## Change process
 
-1. Propose wire/security changes in the canonical relay repository.
-2. Update normative schemas, encoders, fixtures, threat analysis, and compatibility
-   notes there in one reviewed change.
+1. Propose wire/security changes in the canonical Bridge protocol
+   repository, once it exists.
+2. Update normative schemas, encoders, fixtures, threat analysis, and
+   compatibility notes there in one reviewed change.
 3. Publish through the approved pinned channel.
 4. Update the mobile pin and run the full shared conformance suite.
-5. Update mobile UX/docs only where canonical behavior changes user experience.
+5. Update mobile UX/docs only where canonical behavior changes user
+   experience.
 
-Breaking changes require explicit migration/version negotiation and fail-closed
-downgrade behavior. Mobile-specific convenience must not weaken relay-owned
-identity, transcript, replay, limit, or revocation rules.
+Breaking changes require explicit migration/version negotiation and
+fail-closed downgrade behavior. Mobile-specific convenience must not weaken
+Bridge-owned identity, token, replay, limit, or revocation rules.
 
 ## Version support
 
 Before beta, mobile must declare an explicit finite protocol support window.
-Unknown or unsupported versions fail closed with a safe upgrade message. The
-relay may route opaque bytes, but successful routing never proves client/desktop
-protocol compatibility.
+Unknown or unsupported versions fail closed with a safe upgrade message. A
+Bridge may route opaque bytes, but successful routing never proves
+client/desktop protocol compatibility.

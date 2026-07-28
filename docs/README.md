@@ -1,36 +1,43 @@
 # Mkrate Mobile documentation
 
-This index describes the acceptance contract and current M1 evidence. A
-disposable Expo prebuild lab and local compiled relay-protocol artifact now
-exist; no production mobile app, published package, relay deployment, or store
-release is claimed.
+This index describes the acceptance contract for the **trusted self-hosted
+Bridge** architecture. No production mobile app, published protocol package,
+Bridge deployment, or store release is claimed. A disposable
+`spikes/expo-prebuild` lab exists in Git as historical evidence from a
+**superseded** opaque end-to-end-encrypted relay design; it is not the
+active Bridge client (see
+[the runtime decision brief](decisions/react-native-runtime.md)).
 
 ## Product and trust model
 
-1. [Architecture](architecture.md) — components, authority, multi-PC model, and
-   proposed source tree.
+1. [Architecture](architecture.md) — components, authority, self-hosted
+   Bridge boundary, multi-desktop/multi-deployment model, and proposed
+   source tree.
 2. [Threat model](threat-model.md) — assets, trust boundaries, attackers,
-   controls, and residual risks.
-3. [Pairing](pairing.md) — QR/manual entry, desktop approval, SAS, and failure
-   lifecycle.
-4. [Credential lifecycle](credentials.md) — per-binding keys, secure storage,
-   rotation, revocation, deletion, and recovery.
+   controls, and residual risks under a trusted-Bridge, no-payload-logging
+   design.
+3. [Pairing and connection states](pairing.md) — QR/manual enrollment,
+   desktop approval, token issuance, and the mobile connection-state model.
+4. [Credential lifecycle](credentials.md) — per-binding opaque tokens, secure
+   storage, rotation, revocation, deletion, and recovery.
 
 ## Data and protocol contracts
 
-5. [Ordered chat/event contract](event-contract.md) — durable timeline identity,
-   ordering, errors, replay, resync, and conflict handling.
+5. [Ordered chat/event contract](event-contract.md) — durable timeline
+   identity, ordering, errors, replay, resync, and conflict handling.
 6. [Protocol consumption and governance](protocol-governance.md) — canonical
-   ownership, pinning, and the prohibition on copied schemas.
+   ownership of the future `@mkrate/bridge-protocol`, pinning, and the
+   prohibition on copied schemas.
 7. [Client conformance gate](conformance.md) — native stack and fixture gates
    required before beta.
 
 ## Delivery decisions
 
-8. [Milestones and acceptance criteria](roadmap.md) — M1 spike progress and
-   still-blocked production phases.
-9. [Expo vs bare React Native](decisions/react-native-runtime.md) — provisional
-   Expo prebuild candidate evidence and the remaining decision gate.
+8. [Milestones and acceptance criteria](roadmap.md) — Bridge v1 milestones and
+   the status of historical relay-era evidence.
+9. [Expo vs bare React Native](decisions/react-native-runtime.md) — historical
+   Expo prebuild evidence, gathered under the retired relay/Noise design, and
+   the remaining decision gate for the Bridge client.
 
 ## Brand
 

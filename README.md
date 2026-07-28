@@ -1,49 +1,63 @@
 # Mkrate Mobile
 
 > [!IMPORTANT]
-> **No production mobile application exists in this repository yet.** It now
-> contains a disposable M1 Expo prebuild native evidence lab. The lab is not a
-> product scaffold, beta, published package, deployed service, or store build.
+> **No production mobile application exists in this repository yet.** It
+> contains a disposable Expo/Rust native-runtime research lab that was built
+> against a superseded opaque end-to-end-encrypted relay design. That lab is
+> historical evidence only: it is not the active Bridge client, a product
+> scaffold, a beta, a published package, or a deployed service.
 
-Mkrate Mobile is the planned thin mobile client for independently operated
-Mkrate Desktop instances. Each desktop remains the authoritative server for its
-own sessions, tools, sources, files, and credentials. The mobile client will not
-move that authority into a hosted Mkrate service.
+Mkrate Mobile is the planned thin mobile client for independently
+self-hosted **Mkrate Bridge** deployments. Anyone can run their own Bridge
+(Docker/Compose, their own domain, reverse proxy, and TLS certificate) and
+connect their own Mkrate Desktop instance(s) and phone(s) through it. Each
+desktop remains the authoritative server for its own sessions, tools,
+sources, files, and credentials. Neither the mobile client nor the Bridge
+takes over that authority.
 
-## M1 status
+## Architecture reset (2026-07-28)
 
-The approved [`spikes/expo-prebuild`](spikes/expo-prebuild/README.md) lab pins
-Expo SDK 57 / React Native 0.86, an exact clean local relay-protocol artifact,
-and an application-owned Rust/Swift/Kotlin boundary. Host conformance and
-Android arm64/x86_64 Rust JNI release packaging and an API 36 x86_64 emulator
-primitive runtime probe pass, but physical/arm64 execution, opaque Noise state,
-secure vault, camera/SAS, lifecycle WebSocket, push delivery,
-iOS, minimum-OS, signing, and physical-device security evidence remain blocked
-or incomplete.
+This repository previously described an opaque end-to-end-encrypted relay
+with per-binding Noise handshakes, Ed25519/X25519 keys, and five-word SAS
+comparison. **That design is superseded and is not being finished or
+shipped.** The product direction is now a **trusted, self-hosted Bridge**:
+single-tenant per deployment, no central Mkrate account or cloud, TLS/WSS for
+transport, explicit desktop approval for every pairing, and Bridge-issued
+opaque tokens instead of a client-side cryptographic handshake. See
+[Architecture](docs/architecture.md) and [Threat model](docs/threat-model.md)
+for the full model.
 
-Generated native projects are disposable and ignored. No production crypto
-implementation, released package, production store/signing identifier, or
-deployed service exists.
-
-The intended transport includes a future opaque end-to-end encrypted relay at
-`relay.mkrate.ru`. That hostname is a design target, **not a claim that a relay
-is deployed or available**.
+The disposable [`spikes/expo-prebuild`](spikes/expo-prebuild/README.md) lab
+was built against the old relay/Noise design. It remains in Git temporarily
+as historical Expo/React Native native-runtime evidence — it is **not** the
+active Bridge implementation, is not being extended toward the Bridge model,
+and must not be read as normative for current work.
 
 ## Non-negotiable architecture
 
-- React Native thin client; Expo prebuild/CNG is the provisional M1 candidate,
-  while the final Expo-versus-bare decision remains evidence-gated.
-- Multiple independent desktop PCs are supported from day one.
-- Every mobile datum and route is scoped by a stable `desktopInstanceId`.
-- Sessions, tools, sources, files, model execution, and source credentials stay
-  on the owning desktop.
-- There is no hosted Craft/Mkrate backend or cloud session store.
-- Relay traffic is opaque E2EE above WSS; the relay performs admission,
-  presence, pairing coordination, and routing, not Mkrate execution.
-- A device has a separate binding identity and revocation boundary for each
-  desktop. One desktop cannot grant authority over another.
-- User-visible timeline failures remain ordered, durable, and visible; they
-  must never disappear or be rewritten as success.
+- Anyone can self-host their own Bridge and reach it at a **custom URL** they
+  control. There is no central Mkrate account, tenant directory, or cloud
+  service.
+- A Bridge deployment is trusted by the person who runs it. TLS/WSS protects
+  the network path; the Bridge process may see plaintext application data in
+  transit, but it MUST NOT persist or log session, tool, or file payload
+  content. Bridge audit logging is metadata-only (who/when/what action, never
+  payload bytes).
+- Mkrate Desktop remains authoritative for sessions, tools, sources, files,
+  model execution, and source credentials.
+- Multiple independent desktops are supported from day one. Every record,
+  connection, and identifier is namespaced per Bridge deployment, per desktop
+  instance, and per device binding.
+- Mobile only becomes usable for a desktop after a one-time QR or manual code
+  is presented and a human **explicitly approves** the request on that
+  desktop. Only after approval does the Bridge issue a per-binding opaque
+  token; it is stored solely in platform secure storage on the phone.
+- Tokens have bounded lifetime and support rotation and revocation. A
+  revoked, expired, or deployment-mismatched token must fail closed, never
+  silently keep working.
+- User-visible timeline failures (errors, provider limits, interruptions,
+  subagent activity) remain ordered, durable, and visible; they must never
+  disappear or be rewritten as success.
 
 ## Documentation
 
@@ -51,7 +65,7 @@ Start with the [documentation index](docs/README.md).
 
 - [Architecture](docs/architecture.md)
 - [Threat model](docs/threat-model.md)
-- [Pairing](docs/pairing.md)
+- [Pairing and connection states](docs/pairing.md)
 - [Credential lifecycle](docs/credentials.md)
 - [Ordered chat/event contract](docs/event-contract.md)
 - [Client conformance gate](docs/conformance.md)
@@ -63,24 +77,27 @@ Start with the [documentation index](docs/README.md).
 ## Brand
 
 Mkrate Mobile shares the Mkrate family visual identity. A documentation-only
-brand subset (mark, wordmark, lockup, app-icon source, palette essentials) lives
-in [docs/assets/](docs/assets/BRAND.md). The disposable spike still carries
-non-production template assets; they are not approved app branding. Canonical
-brand sources live in the Mkrate Desktop repository under `docs/brand/`.
+brand subset (mark, wordmark, lockup, app-icon source, palette essentials)
+lives in [docs/assets/](docs/assets/BRAND.md). The disposable spike still
+carries non-production template assets; they are not approved app branding.
+Canonical brand sources live in the Mkrate Desktop repository under
+`docs/brand/`.
 
 ## Scope of the current phase
 
-M1 may extend only the disposable evidence lab: deterministic CNG, native
-release fixtures, crypto/vault feasibility, QR/camera, lifecycle, push, and
-physical-device tests. M2 production bootstrap stays blocked until the public
-protocol artifact/provenance and all mandatory iOS/Android gates pass.
+The normative docs in this repository now describe the trusted Bridge v1
+architecture. No executable Bridge client exists yet, and no Bridge/protocol
+package has been published or deployed. The historical
+`spikes/expo-prebuild` lab may still answer narrow Expo/React Native
+runtime-feasibility questions (see the
+[runtime decision brief](docs/decisions/react-native-runtime.md)), but new
+work targets the Bridge model described here, not the retired relay/Noise
+design.
 
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and
-[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Executable contributions must remain
-inside the approved M1 spike scope until the runtime and production bootstrap
-gates close.
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## License and attribution
 

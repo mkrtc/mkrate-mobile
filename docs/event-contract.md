@@ -17,10 +17,13 @@ reload, snapshot, compaction, or conflict resolution.
 Every persisted event has immutable identity:
 
 ```text
-(desktopInstanceId, sessionId, eventId)
+(deploymentId, desktopInstanceId, sessionId, eventId)
 ```
 
-- `desktopInstanceId` identifies the owning authoritative desktop.
+- `deploymentId` identifies the self-hosted Bridge deployment the desktop is
+  connected through.
+- `desktopInstanceId` identifies the owning authoritative desktop within that
+  deployment.
 - `sessionId` is unique within that desktop namespace.
 - `eventId` is stable and unique within that session.
 
@@ -39,8 +42,8 @@ sequence because clocks can skew. Two different events with the same sequence,
 or one identity with different immutable content, is a protocol/integrity
 conflict and triggers resync; the client MUST NOT choose by timestamp.
 
-Cursors are opaque and scoped to `(desktopInstanceId, sessionId)`. They MUST NOT
-be reused across desktops or sessions.
+Cursors are opaque and scoped to `(deploymentId, desktopInstanceId, sessionId)`.
+They MUST NOT be reused across Bridge deployments, desktops, or sessions.
 
 ## Immutable event envelope
 
@@ -57,7 +60,7 @@ request a compatible snapshot rather than being silently dropped.
 ## Required event kinds
 
 The initial taxonomy MUST support these immutable user-visible kinds (wire names
-are canonical only when defined by the relay/desktop protocol):
+are canonical only when defined by the Bridge/desktop protocol):
 
 | Kind | Minimum safe meaning |
 |---|---|
@@ -115,7 +118,7 @@ request:
 - `indeterminate`: the desktop cannot establish a stronger outcome.
 
 The UI MUST NOT display “sent”, “completed”, or success solely because bytes
-left the phone, WSS acknowledged a frame, the relay accepted a route, or a
+left the phone, WSS acknowledged a frame, the Bridge accepted a route, or a
 connectivity banner is green.
 
 ## Connectivity versus persisted failure
@@ -138,7 +141,7 @@ For each session the mobile replica stores the last contiguous `sequence` and
 corresponding `cursor` transactionally with events.
 
 1. Validate desktop/session namespace, schema, identity, and signature/channel.
-2. If `(desktopInstanceId, sessionId, eventId)` exists with identical immutable
+2. If `(deploymentId, desktopInstanceId, sessionId, eventId)` exists with identical immutable
    content, treat it as a duplicate and make no visible duplicate.
 3. If identity exists with different content, or sequence is already occupied
    by another event, quarantine the conflicting data and start snapshot/resync.
@@ -160,7 +163,7 @@ replays events after it, including all visible failures. Replay is idempotent.
 If the cursor is unknown, expired, pruned, from another namespace, or integrity
 checks fail, mobile requests a desktop-authored snapshot. A snapshot includes:
 
-- owning `desktopInstanceId` and `sessionId`;
+- owning `deploymentId`, `desktopInstanceId`, and `sessionId`;
 - snapshot version/base cursor and the covered sequence range;
 - ordered immutable event material or a canonical retained representation;
 - explicit retention/redaction tombstones where history is unavailable; and
@@ -200,7 +203,7 @@ A fixture suite MUST cover at least:
 - tool failure followed by assistant explanation, preserving both;
 - backend/session error and interrupted turn at their original positions;
 - subagent creation, status, and link across reconnect;
-- relay acknowledgement without desktop `request.delivery` (still uncertain);
+- Bridge acknowledgement without desktop `request.delivery` (still uncertain);
 - accepted request followed by provider failure (never shown as successful turn);
 - conflicting event content/sequence forcing resync; and
 - two desktops using the same `sessionId`/`eventId` values without collision.

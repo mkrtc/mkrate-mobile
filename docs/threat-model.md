@@ -2,129 +2,159 @@
 
 ## Scope and assumptions
 
-This threat model covers the planned mobile client, desktop connector boundary,
-and opaque relay path. It is a design gate; only explicitly recorded M1
-package/host/static-generation/release-wiring evidence is implemented. WSS
-protects network transport to the relay; end-to-end encryption above WSS
-protects mobile-to-desktop payloads from the relay once a conformant native
-implementation exists.
+This threat model covers the planned mobile client, desktop connector
+boundary, and a **self-hosted, single-tenant Bridge** that its own operator
+trusts. It is a design gate; only explicitly recorded historical native
+evidence exists (see [conformance.md](conformance.md)), and it was recorded
+against the now-superseded opaque-relay design. TLS/WSS protects network
+transport between mobile, desktop, and the Bridge. Unlike the earlier design,
+this architecture does **not** add a further end-to-end-encryption layer
+above TLS for v1: the Bridge is trusted by the person who deployed it, and
+may see plaintext application data while it is in transit through the
+process. The accepted trade-off is documented below, not hidden.
 
 ## Protected assets
 
-- per-binding Ed25519 signing keys and X25519 static keys;
-- relay authentication credentials and revocation state;
-- pairing secrets, manual codes, SAS transcripts, and pending approvals;
+- Bridge-issued opaque per-binding tokens and their hashed verifiers;
+- pairing/enrollment codes, leases, and pending approval state;
 - session content, event ordering, files, tool results, and request intent;
 - desktop/source credentials, which MUST remain on the desktop;
-- desktop, device, binding, session, event, and correlation identifiers; and
-- the integrity of visible success, failure, interruption, and delivery state.
+- Bridge deployment, device, binding, session, event, and correlation
+  identifiers; and
+- the integrity of visible success, failure, interruption, and delivery
+  state.
 
 ## Trust boundaries
 
 | Boundary | Trusted for | Not trusted for |
 |---|---|---|
-| Mobile OS secure storage | Enforcing configured key access on a non-compromised device | Protecting data on a rooted/jailbroken or fully compromised device |
-| Mobile app | Display, local encrypted replica, request intent | Authoritative execution or cross-PC grants |
-| Desktop instance | Its own sessions, execution, policy, replay, revocation | Another desktop's state or credentials |
-| Relay | Admission, presence, pairing coordination, opaque routing | Payload confidentiality, event truth, execution, or session storage |
+| Bridge (self-hosted, single-tenant) | TLS-terminated transport routing, enrollment/pairing coordination, token verification, presence, metadata-only audit logging, within its own deployment | Persisting or logging session/tool/file payload content; acting as authority across a different Bridge deployment; substituting for desktop approval or desktop authority |
+| Mobile OS secure storage | Enforcing configured token access on a non-compromised device | Protecting data on a rooted/jailbroken or fully compromised device |
+| Mobile app | Display, local encrypted replica, request intent | Authoritative execution or cross-desktop/cross-deployment grants |
+| Desktop instance | Its own sessions, execution, policy, replay, revocation, and explicit approval of pairing requests | Another desktop instance's state or credentials, even behind the same Bridge |
 | Push provider | Delivering a wakeup hint | Session content, authority, or proof of request execution |
-| Camera/manual channel | Pairing lookup while leased | Authentication without desktop approval and cryptographic confirmation |
+| Camera/manual channel | Enrollment lookup while a desktop pairing surface is leased | Authentication without desktop approval |
 
 ## Adversaries and failures
 
 The design MUST account for:
 
-- a malicious or compromised relay that observes metadata, reorders, drops,
-  duplicates, delays, substitutes, or replays traffic;
-- a network attacker despite WSS, including downgrade and endpoint confusion;
-- a remote attacker guessing or harvesting manual pairing codes;
-- a nearby attacker scanning a QR code or racing a pairing request;
-- a stolen phone, compromised mobile app, rooted/jailbroken device, or restored
-  device backup;
-- a revoked device attempting continued use through cached credentials;
-- one paired desktop attempting to claim another desktop's namespace;
+- the operator of a **different** Bridge deployment than the one a binding
+  was created against (deployment mismatch);
+- a network attacker despite TLS, including downgrade and endpoint
+  confusion, and an untrusted/invalid TLS certificate presented by a Bridge
+  URL;
+- a remote attacker guessing or harvesting one-time enrollment codes;
+- a nearby attacker scanning a QR code or racing an enrollment request before
+  a legitimate user approves it;
+- a stolen phone, compromised mobile app, rooted/jailbroken device, or
+  restored device backup;
+- a revoked or expired binding token attempting continued use through cached
+  credentials;
+- one desktop instance attempting to claim another desktop instance's
+  namespace, even behind the same Bridge deployment;
 - stale push messages and duplicate/background reconnects;
 - malformed, oversized, or unknown-version protocol input;
 - local storage corruption, partial writes, rollback, and clock skew;
-- compromised or substituted npm/tarball/native dependencies, generated native
-  drift, debug/release divergence, and fixture downgrades;
-- a JavaScript/native bridge that exports private material, Noise state, or
-  misleading mock/debug evidence; and
-- UI failure that hides a provider limit, tool/backend error, interrupted turn,
-  or uncertain request outcome.
+- compromised or substituted npm/tarball/native dependencies, generated
+  native drift, debug/release divergence, and fixture downgrades;
+- a JavaScript/native bridge that exports token bytes or misleading
+  mock/debug evidence; and
+- UI failure that hides a provider limit, tool/backend error, interrupted
+  turn, or uncertain request outcome.
+
+## Accepted trust trade-off: the Bridge is not zero-knowledge
+
+Because a Bridge deployment is self-hosted and single-tenant, its owner is
+assumed to already control (or reasonably trust) the host it runs on. This
+architecture deliberately does **not** require Noise handshakes, per-binding
+Ed25519/X25519 keys, or a SAS ceremony to keep the Bridge process from
+observing plaintext application data — that earlier design added
+significant complexity for an adversary (a hostile third-party relay
+operator) that no longer exists once every deployment belongs to its own
+user. What the Bridge MUST still do is refuse to make that plaintext durable:
+no payload persistence, no payload logging, metadata-only audit trails, and
+strict per-binding scoping so a compromised or misconfigured Bridge cannot
+silently gain cross-deployment reach.
+
+A fully compromised or malicious Bridge host can still observe traffic
+passing through it live. Users who do not trust their hosting environment
+should not deploy a Bridge there; this residual risk is inherent to
+self-hosting and is called out explicitly rather than concealed behind a
+cryptographic layer this design does not build.
 
 ## Required controls
 
-### Pairing and identity
+### Enrollment and identity
 
-- Pairing is possible only while a desktop pairing surface is visibly open and
-  its short lease remains active.
-- Every request requires explicit desktop approval. Manual pairing additionally
-  requires co-present comparison of a five-word SAS.
-- Possession proofs and Noise transcripts bind lookup material, tenant/desktop,
-  device, binding, submitted keys, and handshake bytes according to the
-  canonical relay protocol.
-- Credentials and revocation are per `(deviceId, desktopInstanceId, bindingId)`;
-  no wildcard or cross-PC authority exists.
+- Enrollment (QR or manual code) is possible only while a desktop pairing
+  surface is visibly open and its short lease remains active.
+- Every enrollment requires explicit desktop approval before the Bridge
+  issues a token. Scanning a QR code or submitting a manual code alone is
+  never sufficient authorization.
+- The Bridge issues a fresh opaque token only after approval, scoped to
+  exactly one `(deviceId, deploymentId, desktopInstanceId, bindingId)` tuple;
+  no wildcard or cross-desktop/cross-deployment authority exists.
+- The Bridge stores only a salted hash of each token plus non-secret binding
+  metadata; the raw token is returned to the mobile client exactly once.
 
 ### Transport and protocol
 
-- Payloads use authenticated E2EE above WSS and fail closed on authentication,
-  version, transcript, epoch, or ownership mismatch.
-- The client consumes pinned canonical schemas, encoders, and fixtures from the
-  relay repository's approved distribution channel; local schema copies are
-  forbidden.
-- Replay protection, idempotent request IDs, bounded resources, and strict
-  decoding are mandatory.
+- Every connection to a Bridge URL uses TLS/WSS. The client fails closed on
+  an invalid, expired, self-signed-without-explicit-trust, or otherwise
+  untrusted certificate rather than silently downgrading.
+- Authenticated requests carry the per-binding opaque token and fail closed
+  on missing, malformed, expired, revoked, or deployment-mismatched tokens.
+- The client consumes pinned canonical schemas, encoders, and fixtures from
+  the Bridge protocol's approved distribution channel; local schema copies
+  are forbidden.
+- Rate limiting, idempotent request IDs, bounded resources, and strict
+  decoding are mandatory on enrollment and authenticated endpoints alike.
 
 ### Storage and UI
 
-- Private key and relay credential material stays behind an application-owned
-  native boundary in platform secure storage, preferably non-exportable and
-  hardware-backed where available. Secret bytes and Noise state do not cross
-  the JavaScript bridge.
+- Token material stays behind an application-owned native boundary in
+  platform secure storage, preferably non-exportable and hardware-backed
+  where available. Token bytes do not cross the JavaScript bridge more than
+  necessary for use and never reach logs, crash reports, analytics, or
+  clipboard.
 - Session replicas and logs exclude source credentials, hidden prompts, raw
   stacks, and sensitive tool input. Local content retention and at-rest
   encryption require a separate decision before beta.
 - The UI preserves ordered user-visible error events and distinguishes
   connectivity state from authoritative persisted request failure.
-- Desktop identity is visible where confusion could cause cross-PC action.
+- The owning Bridge deployment and desktop instance are visible where
+  confusion could cause cross-desktop or cross-deployment action.
 
 ## Residual risks and non-goals
 
 - A fully compromised desktop can expose everything it authoritatively owns.
-- A fully compromised mobile OS can observe displayed plaintext and user input.
-- The relay can observe metadata such as timing, endpoints, and approximate
-  traffic volume unless a later design adds padding or anonymity.
-- E2EE does not guarantee availability; relay/network/desktop outages remain
+- A fully compromised mobile OS can observe displayed plaintext and user
+  input.
+- A fully compromised, malicious, or negligently operated Bridge host can
+  observe live application-layer traffic passing through it; this design
+  accepts that risk in exchange for simplicity, given the Bridge is
+  self-hosted by its own trusted owner (see the trade-off section above).
+- Availability is not guaranteed; Bridge, network, or desktop outages remain
   visible failures.
 - The mobile app does not back up or recover desktop/source credentials.
 - Push notifications cannot guarantee delivery and are not an event log.
 - Expo/CNG reduces checked-in native drift but does not prove generated-project,
   native-library, signing, or device security; those remain evidence gates.
 
-## Current M1 controls and gaps (2026-07-27)
+## Historical native evidence (superseded design)
 
-Implemented controls include an exact checksum/source/fixture artifact pin,
-frozen dependency versions, no telemetry/OTA, strict content-free push and
-ordered-reconcile host models, Android backup/transfer exclusions, iOS document
-sharing restrictions, and a native bridge that exposes only capability/redacted
-probe results. An API 36 Android release APK compiled, installed, cold-launched,
-and linked the local module without app crash or sensitive app log output.
-
-An application-owned Rust primitive core now cross-compiles into a minimal
-Android JNI bridge whose build-time constants come from the verified relay
-artifact and whose public JNI result is redacted. This is build-only evidence,
-not runtime or production approval. Unresolved high-impact gaps remain: there
-is no opaque native Noise state or secure vault implementation; only an API 36
-x86_64 emulator primitive runtime is proven, not physical/arm64 execution; the
-APK uses non-production debug signing; no minimum-API
-device, iOS Rust linkage, Keychain/Keystore lifecycle, camera, APNs/FCM,
-background, backup/reinstall, or physical cryptographic evidence exists; and
-the local protocol tarball lacks public npm provenance.
+Native crypto/Noise feasibility evidence recorded under
+`spikes/expo-prebuild` (Rust Ed25519/X25519/Noise/SAS fixtures, Android JNI
+packaging, emulator runtime) was gathered against the retired opaque-relay
+design. It is retained as historical evidence of Expo/React Native
+native-module feasibility only; it does not describe or satisfy any current
+Bridge-token requirement above, and no crypto/Noise/vault work from it
+carries forward as a v1 requirement.
 
 ## Review triggers
 
-Re-run this threat model before choosing native dependencies, changing pairing
-or recovery, adding analytics/crash reporting, storing files offline, enabling
-push content, changing relay metadata, or introducing any hosted backend.
+Re-run this threat model before choosing native dependencies, changing
+enrollment or recovery, adding analytics/crash reporting, storing files
+offline, enabling push content, changing Bridge metadata, or introducing any
+Mkrate-operated hosted backend.
