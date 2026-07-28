@@ -8,6 +8,7 @@ export type ConnectionState =
   | { readonly kind: "idle" }
   | { readonly kind: "connecting"; readonly bridgeUrl: string }
   | { readonly kind: "negotiating"; readonly bridgeUrl: string; readonly requestId: string }
+  | { readonly kind: "connection-interrupted"; readonly operation: "connect" | "negotiate" }
   | { readonly kind: "deployment-mismatch"; readonly expected: string; readonly actual: string }
   | { readonly kind: "pending-approval"; readonly pairingRequestId: string }
   | { readonly kind: "pairing-rejected"; readonly pairingRequestId: string; readonly reason: string }

@@ -200,20 +200,35 @@ export class MobileBridgeClient {
   }
 
   async connect(expectedDeploymentId?: string): Promise<Extract<MobileServerMessage, { type: "deployment.accepted" }>> {
-    if (this.#socket !== null) this.#socket.close(1000, "reconnect");
+    if (this.#socket !== null) {
+      const previous = this.#socket;
+      this.#socket = null;
+      this.#settleInterruptedOperations(new BridgeClientError("Bridge connection was replaced"), "reconnect");
+      previous.close(1000, "reconnect");
+    }
     this.#state = { kind: "connecting", bridgeUrl: this.bridgeUrl.toString() };
     const socketUrl = mobileEndpointUrl(this.bridgeUrl, BRIDGE_ENDPOINTS.mobile);
-    this.#socket = this.#socketFactory(socketUrl);
-    this.#wireSocket(this.#socket);
+    const socket = this.#socketFactory(socketUrl);
+    this.#socket = socket;
     await new Promise<void>((resolve, reject) => {
-      if (this.#socket === null) {
-        reject(new BridgeClientError("Socket unexpectedly missing"));
-        return;
-      }
-      const socket = this.#socket;
-      socket.onopen = () => resolve();
-      socket.onerror = () => reject(new BridgeClientError("WebSocket connection failed"));
+      let settled = false;
+      const rejectOpen = (message: string) => {
+        if (settled) return;
+        settled = true;
+        if (this.#socket === socket) this.#socket = null;
+        this.#state = { kind: "connection-interrupted", operation: "connect" };
+        reject(new BridgeClientError(message));
+      };
+      socket.onopen = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      socket.onerror = () => rejectOpen("WebSocket connection failed");
+      socket.onclose = () => rejectOpen("WebSocket closed before connection opened");
     });
+    if (this.#socket !== socket) throw new BridgeClientError("Bridge connection was interrupted");
+    this.#wireSocket(socket);
     const accepted = await this.#negotiateDeployment();
     if (expectedDeploymentId !== undefined && accepted.deploymentId !== expectedDeploymentId) {
       this.#state = { kind: "deployment-mismatch", expected: expectedDeploymentId, actual: accepted.deploymentId };
@@ -269,15 +284,19 @@ export class MobileBridgeClient {
     this.#auth = pending;
     this.#activeBinding = binding;
     this.#state = { kind: "authenticating", bindingId: binding.bindingId, requestId };
-    this.#send({
-      type: "mobile.auth",
-      deploymentId: binding.deploymentId,
-      instanceId: binding.instanceId,
-      bindingId: binding.bindingId,
-      bindingToken: binding.bindingToken,
-      requestId,
-      version: BRIDGE_PROTOCOL_VERSION,
-    });
+    try {
+      this.#send({
+        type: "mobile.auth",
+        deploymentId: binding.deploymentId,
+        instanceId: binding.instanceId,
+        bindingId: binding.bindingId,
+        bindingToken: binding.bindingToken,
+        requestId,
+        version: BRIDGE_PROTOCOL_VERSION,
+      });
+    } catch {
+      return pending.promise;
+    }
     return pending.promise;
   }
 
@@ -288,20 +307,24 @@ export class MobileBridgeClient {
   }
 
   async rotateToken(options: CommandSendOptions = {}): Promise<Extract<MobileServerMessage, { type: "mobile.token.rotated" }>> {
-    const binding = this.#requireBinding();
+    const binding = this.#requireBinding(true);
     const requestId = this.#ids.requestId();
     const pending = this.#makePending<Extract<MobileServerMessage, { type: "mobile.token.rotated" }>>(requestId);
     this.#rotation = pending;
-    this.#send({
-      type: "mobile.token.rotate",
-      deploymentId: binding.deploymentId,
-      instanceId: binding.instanceId,
-      bindingId: binding.bindingId,
-      idempotencyKey: options.idempotencyKey ?? this.#ids.idempotencyKey(),
-      currentToken: binding.bindingToken,
-      requestId,
-      version: BRIDGE_PROTOCOL_VERSION,
-    });
+    try {
+      this.#send({
+        type: "mobile.token.rotate",
+        deploymentId: binding.deploymentId,
+        instanceId: binding.instanceId,
+        bindingId: binding.bindingId,
+        idempotencyKey: options.idempotencyKey ?? this.#ids.idempotencyKey(),
+        currentToken: binding.bindingToken,
+        requestId,
+        version: BRIDGE_PROTOCOL_VERSION,
+      });
+    } catch {
+      return pending.promise;
+    }
     return pending.promise;
   }
 
@@ -310,15 +333,19 @@ export class MobileBridgeClient {
     const requestId = this.#ids.requestId();
     const pending = this.#makePending<Extract<MobileServerMessage, { type: "mobile.revoked" }>>(requestId);
     this.#revoke = pending;
-    this.#send({
-      type: "mobile.revoke",
-      deploymentId: binding.deploymentId,
-      instanceId: binding.instanceId,
-      bindingId: binding.bindingId,
-      idempotencyKey: options.idempotencyKey ?? this.#ids.idempotencyKey(),
-      requestId,
-      version: BRIDGE_PROTOCOL_VERSION,
-    });
+    try {
+      this.#send({
+        type: "mobile.revoke",
+        deploymentId: binding.deploymentId,
+        instanceId: binding.instanceId,
+        bindingId: binding.bindingId,
+        idempotencyKey: options.idempotencyKey ?? this.#ids.idempotencyKey(),
+        requestId,
+        version: BRIDGE_PROTOCOL_VERSION,
+      });
+    } catch {
+      return pending.promise;
+    }
     return pending.promise;
   }
 
@@ -349,38 +376,25 @@ export class MobileBridgeClient {
   }
 
   close(): void {
-    this.#socket?.close(1000, "client-close");
+    const socket = this.#socket;
     this.#socket = null;
+    this.#connectionId = null;
+    this.#settleInterruptedOperations(new BridgeClientError("Mobile Bridge client closed"), "client-close");
     this.#state = { kind: "closed" };
+    socket?.close(1000, "client-close");
   }
 
   #wireSocket(socket: WebSocketLike): void {
     socket.onmessage = (event) => {
+      if (this.#socket !== socket) return;
       try {
         this.#handleMessage(parseWireMessage(event.data));
       } catch (error) {
         this.#logger.warn("message.rejected", { message: error instanceof Error ? error.message : String(error) });
       }
     };
-    socket.onclose = (event) => {
-      const binding = this.#activeBinding;
-      if (event.code === CLOSE_CODES.revoked && binding !== null) {
-        void this.#handleRevoked(binding.bindingId);
-      } else if (event.code === CLOSE_CODES.expired && binding !== null) {
-        this.#state = { kind: "token-expired", bindingId: binding.bindingId };
-      }
-      if (this.#commands.size > 0) {
-        const error = new BridgeProtocolError(
-          event.code === CLOSE_CODES.revoked ? "TOKEN_REVOKED" : event.code === CLOSE_CODES.expired ? "TOKEN_EXPIRED" : "UNAVAILABLE",
-          "Bridge socket closed before the command completed",
-        );
-        for (const pending of this.#commands.values()) pending.reject(error);
-        this.#commands.clear();
-      }
-      if (this.#state.kind !== "closed" && this.#state.kind !== "revoked" && this.#state.kind !== "token-expired") {
-        this.#logger.warn("socket.closed", { state: this.#state.kind, code: event.code });
-      }
-    };
+    socket.onerror = () => this.#handleSocketInterruption(socket, 1006, "error");
+    socket.onclose = (event) => this.#handleSocketInterruption(socket, event.code, "close");
   }
 
   #negotiateDeployment(): Promise<Extract<MobileServerMessage, { type: "deployment.accepted" }>> {
@@ -388,14 +402,18 @@ export class MobileBridgeClient {
     const pending = this.#makePending<Extract<MobileServerMessage, { type: "deployment.accepted" }>>(requestId);
     this.#negotiate = pending;
     this.#state = { kind: "negotiating", bridgeUrl: this.bridgeUrl.toString(), requestId };
-    this.#send({
-      type: "deployment.negotiate",
-      endpoint: "mobile",
-      supportedVersions: [BRIDGE_PROTOCOL_VERSION],
-      clientVersion: this.#clientVersion,
-      requestId,
-      version: BRIDGE_PROTOCOL_VERSION,
-    });
+    try {
+      this.#send({
+        type: "deployment.negotiate",
+        endpoint: "mobile",
+        supportedVersions: [BRIDGE_PROTOCOL_VERSION],
+        clientVersion: this.#clientVersion,
+        requestId,
+        version: BRIDGE_PROTOCOL_VERSION,
+      });
+    } catch {
+      return pending.promise;
+    }
     return pending.promise;
   }
 
@@ -408,16 +426,20 @@ export class MobileBridgeClient {
     const pending = this.#makePairingPending(requestId, pairingRequestId);
     this.#pairing = pending;
     this.#state = { kind: "pending-approval", pairingRequestId };
-    this.#send({
-      type: "pairing.request",
-      pairingRequestId,
-      lookup,
-      deviceId: options.deviceId ?? this.#ids.deviceId(),
-      deviceName: options.deviceName,
-      requestedCapabilities: [...(options.requestedCapabilities ?? allCapabilities())],
-      requestId,
-      version: BRIDGE_PROTOCOL_VERSION,
-    });
+    try {
+      this.#send({
+        type: "pairing.request",
+        pairingRequestId,
+        lookup,
+        deviceId: options.deviceId ?? this.#ids.deviceId(),
+        deviceName: options.deviceName,
+        requestedCapabilities: [...(options.requestedCapabilities ?? allCapabilities())],
+        requestId,
+        version: BRIDGE_PROTOCOL_VERSION,
+      });
+    } catch {
+      return pending.promise;
+    }
     return pending.promise;
   }
 
@@ -532,11 +554,7 @@ export class MobileBridgeClient {
         void this.#handleTokenRotated(message);
         return;
       case "mobile.revoked":
-        void this.#handleRevoked(message.bindingId);
-        if (this.#revoke?.requestId === message.requestId) {
-          this.#revoke.resolve(message);
-          this.#revoke = null;
-        }
+        void this.#handleMobileRevoked(message);
         return;
       case "presence.changed":
         if (message.subject === "mobile" && this.#activeBinding?.bindingId === message.bindingId && message.state === "revoked") {
@@ -605,23 +623,68 @@ export class MobileBridgeClient {
   }
 
   async #handleTokenRotated(message: Extract<MobileServerMessage, { type: "mobile.token.rotated" }>): Promise<void> {
-    if (this.#rotation?.requestId !== message.requestId) return;
-    const binding = this.#requireBinding();
+    const rotation = this.#rotation;
+    if (rotation?.requestId !== message.requestId) return;
+    const binding = this.#requireBinding(true);
     const rotated: StoredBinding = {
       ...binding,
       bindingToken: message.bindingToken,
       tokenExpiresAtMs: message.tokenExpiresAtMs,
     };
-    await this.#vault.put(rotated);
+    try {
+      await this.#vault.put(rotated);
+    } catch (error) {
+      this.#state = {
+        kind: "credential-unknown",
+        bindingId: binding.bindingId,
+        reason: "rotation-vault-write-failed",
+      };
+      this.#logger.error("credential.install-failed", { operation: "rotate", bindingId: binding.bindingId });
+      rotation.reject(new BridgeClientError("Rotated Bridge credential could not be installed; credential state is unknown"));
+      this.#rotation = null;
+      return;
+    }
+
     this.#activeBinding = rotated;
-    this.#rotation.resolve(message);
+    try {
+      this.#send({
+        type: "mobile.token.rotate-ack",
+        deploymentId: rotated.deploymentId,
+        instanceId: rotated.instanceId,
+        bindingId: rotated.bindingId,
+        rotationRequestId: message.requestId,
+        requestId: this.#ids.requestId(),
+        version: BRIDGE_PROTOCOL_VERSION,
+      });
+    } catch {
+      // The new token is durable. A lost ack leaves the previous token valid
+      // only until Bridge grace expiry and does not make the new token unknown.
+      this.#logger.warn("transport.send-failed", { operation: "rotate-ack", bindingId: rotated.bindingId });
+    }
+    rotation.resolve(message);
     this.#rotation = null;
   }
 
-  async #handleRevoked(bindingId: string): Promise<void> {
-    await this.#vault.delete(bindingId);
+  async #handleMobileRevoked(message: Extract<MobileServerMessage, { type: "mobile.revoked" }>): Promise<void> {
+    const pending = this.#revoke?.requestId === message.requestId ? this.#revoke : null;
+    if (pending !== null) this.#revoke = null;
+    const deleted = await this.#handleRevoked(message.bindingId);
+    if (pending === null) return;
+    if (deleted) pending.resolve(message);
+    else pending.reject(new BridgeClientError("Binding was revoked but local credential deletion failed"));
+  }
+
+  async #handleRevoked(bindingId: string): Promise<boolean> {
     this.#activeBinding = null;
-    this.#state = { kind: "revoked", bindingId };
+    try {
+      await this.#vault.delete(bindingId);
+      this.#state = { kind: "revoked", bindingId };
+      return true;
+    } catch {
+      this.#state = { kind: "credential-unknown", bindingId, reason: "revoked-vault-delete-failed" };
+      this.#logger.error("credential.delete-failed", { operation: "revoke", bindingId });
+      return false;
+    }
   }
 
   #handleCommandResult(message: Extract<MobileServerMessage, { type: "command.result" }>): void {
@@ -660,21 +723,119 @@ export class MobileBridgeClient {
   }
 
   #handleBridgeError(message: Extract<MobileServerMessage, { type: "bridge.error" }>): void {
-    if (message.code === "TOKEN_REVOKED" && this.#activeBinding !== null) void this.#handleRevoked(this.#activeBinding.bindingId);
-    if (message.code === "TOKEN_EXPIRED" && this.#activeBinding !== null) this.#state = { kind: "token-expired", bindingId: this.#activeBinding.bindingId };
-    if (message.code === "RESYNC_REQUIRED" && this.#activeBinding !== null) {
-      this.#state = { kind: "resync-required", bindingId: this.#activeBinding.bindingId, sessionId: "unknown" };
+    const binding = this.#activeBinding;
+    if (message.code === "TOKEN_REVOKED" && binding !== null) void this.#handleRevoked(binding.bindingId);
+    if (message.code === "TOKEN_EXPIRED" && binding !== null) this.#state = { kind: "token-expired", bindingId: binding.bindingId };
+    if (message.code === "RESYNC_REQUIRED" && binding !== null) {
+      this.#state = { kind: "resync-required", bindingId: binding.bindingId, sessionId: "unknown" };
     }
     const error = new BridgeProtocolError(message.code, `Bridge error: ${message.code}`);
-    if (message.requestId !== null) {
-      for (const pending of [this.#negotiate, this.#auth, this.#rotation, this.#revoke]) {
-        if (pending?.requestId === message.requestId) pending.reject(error);
-      }
-      if (this.#pairing?.requestId === message.requestId) {
-        this.#pairing.reject(error);
-        this.#pairing = null;
+    if (message.requestId === null) return;
+
+    if (this.#negotiate?.requestId === message.requestId) {
+      this.#negotiate.reject(error);
+      this.#negotiate = null;
+      if (binding === null) this.#state = { kind: "connection-interrupted", operation: "negotiate" };
+    }
+    if (this.#auth?.requestId === message.requestId) {
+      this.#auth.reject(error);
+      this.#auth = null;
+    }
+    if (this.#rotation?.requestId === message.requestId) {
+      this.#rotation.reject(error);
+      this.#rotation = null;
+      if (binding !== null && message.code === "CREDENTIAL_DELIVERY_UNKNOWN") {
+        this.#state = { kind: "credential-unknown", bindingId: binding.bindingId, reason: "rotation-delivery-unknown" };
       }
     }
+    if (this.#revoke?.requestId === message.requestId) {
+      this.#revoke.reject(error);
+      this.#revoke = null;
+    }
+    if (this.#pairing?.requestId === message.requestId) {
+      this.#pairing.reject(error);
+      this.#pairing = null;
+    }
+  }
+
+  #handleSocketInterruption(socket: WebSocketLike, code: number, source: "close" | "error"): void {
+    if (this.#socket !== socket) return;
+    this.#socket = null;
+    this.#connectionId = null;
+    const protocolCode = code === CLOSE_CODES.revoked
+      ? "TOKEN_REVOKED"
+      : code === CLOSE_CODES.expired
+        ? "TOKEN_EXPIRED"
+        : "UNAVAILABLE";
+    const error = new BridgeProtocolError(protocolCode, `Bridge socket ${source} interrupted pending operations`);
+    const bindingId = this.#activeBinding?.bindingId ?? null;
+    this.#settleInterruptedOperations(error, source);
+
+    if (code === CLOSE_CODES.revoked && bindingId !== null) {
+      void this.#handleRevoked(bindingId);
+    } else if (code === CLOSE_CODES.expired && bindingId !== null) {
+      this.#state = { kind: "token-expired", bindingId };
+    }
+    this.#logger.warn("socket.interrupted", { source, code, state: this.#state.kind });
+    if (source === "error") {
+      try { socket.close(1000, "socket-error"); } catch { /* best effort */ }
+    }
+  }
+
+  #settleInterruptedOperations(error: BridgeClientError, source: "close" | "error" | "reconnect" | "client-close"): void {
+    const pairing = this.#pairing;
+    const rotation = this.#rotation;
+    const revoke = this.#revoke;
+    const auth = this.#auth;
+    const negotiate = this.#negotiate;
+    const bindingId = this.#activeBinding?.bindingId ?? null;
+
+    this.#negotiate = null;
+    this.#auth = null;
+    this.#rotation = null;
+    this.#revoke = null;
+    this.#pairing = null;
+    negotiate?.reject(error);
+    auth?.reject(error);
+    rotation?.reject(error);
+    revoke?.reject(error);
+    pairing?.reject(error);
+
+    for (const pending of this.#commands.values()) {
+      const mutating = pending.command === "session.send-message" || pending.command === "session.cancel";
+      pending.resolve({
+        bindingId: pending.bindingId,
+        commandId: pending.commandId,
+        outcome: "error",
+        completedAtMs: this.#clock.now(),
+        command: pending.command,
+        error: mutating
+          ? { code: "DELIVERY_UNKNOWN", retryable: false, retryAfterMs: null }
+          : { code: "UNAVAILABLE", retryable: true, retryAfterMs: 1_000 },
+      });
+    }
+    this.#commands.clear();
+
+    if (source === "client-close") return;
+    if (rotation !== null || revoke !== null) {
+      if (bindingId !== null) {
+        this.#state = {
+          kind: "credential-unknown",
+          bindingId,
+          reason: rotation !== null ? "rotation-interrupted" : "revocation-interrupted",
+        };
+      }
+      return;
+    }
+    if (pairing !== null) {
+      this.#state = { kind: "pairing-interrupted" };
+      return;
+    }
+    if (bindingId !== null && (negotiate !== null || auth !== null || this.#state.kind === "authenticated" || this.#state.kind === "reconnecting")) {
+      this.#state = { kind: "reconnecting", bindingId, attempt: 1 };
+      return;
+    }
+    if (negotiate !== null) this.#state = { kind: "connection-interrupted", operation: "negotiate" };
   }
 
   #makePending<T>(requestId: string): PendingRequest<T> & { readonly promise: Promise<T> } {
@@ -697,8 +858,11 @@ export class MobileBridgeClient {
     return { requestId, pairingRequestId, resolve, reject, promise };
   }
 
-  #requireBinding(): StoredBinding {
+  #requireBinding(allowCredentialRecovery = false): StoredBinding {
     if (this.#activeBinding === null) throw new BridgeClientError("No active binding is authenticated or installed");
+    if (this.#state.kind === "credential-unknown" && !allowCredentialRecovery) {
+      throw new BridgeClientError("Binding credential outcome is unknown; only explicit rotation recovery is allowed");
+    }
     return this.#activeBinding;
   }
 }

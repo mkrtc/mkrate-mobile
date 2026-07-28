@@ -1,209 +1,149 @@
 # Ordered chat and event contract
 
-## Purpose and authority
+## Status and authority
 
-The future mobile client renders a replica of the desktop's authoritative,
-ordered, user-visible session timeline. It MUST preserve messages, progress,
-subagent activity, tool outcomes, delivery outcomes, interruptions, and errors
-in their original order. The mobile database is a cache; it cannot invent,
-rewrite, or delete desktop truth.
+This document describes the **current Trusted Bridge v1** Mobile replica contract.
+The canonical wire schemas and inferred types are the vendored, hash-pinned
+`@mkrate/bridge-protocol` 1.0.0 artifact. Desktop is authoritative for session
+state and execution. Bridge validates and routes frames transiently over TLS/WSS;
+it does not persist, queue, or replay command, result, snapshot, or timeline
+payloads.
 
-A user-visible failure may **never disappear, be collapsed into an unrelated
-connectivity indicator, or become false success** after reconnect, replay,
-reload, snapshot, compaction, or conflict resolution.
+The Mobile database is only a cache. It must not invent, reorder, or rewrite
+Desktop truth, and a visible failure must not become false success after
+reconnect or resync.
 
-## Identity and ordering
+## Current v1 namespace and identity
 
-Every persisted event has immutable identity:
-
-```text
-(deploymentId, instanceId, sessionId, eventId)
-```
-
-- `deploymentId` identifies the self-hosted Bridge deployment the desktop is
-  connected through.
-- `instanceId` identifies the owning authoritative desktop within that
-  deployment.
-- `sessionId` is unique within that desktop namespace.
-- `eventId` is stable and unique within that session.
-
-Each event also carries:
-
-- `sequence`: a strictly increasing desktop-assigned integer within the session;
-- `cursor`: an opaque desktop-issued replay position representing this event;
-- `occurredAt`: authoritative source occurrence time when known;
-- `recordedAt`: authoritative desktop log-commit time;
-- `receivedAt`: mobile-local diagnostic time, never used to reorder events;
-- `schemaVersion`; and
-- an optional safe `correlationId` for related request/turn/tool events.
-
-`sequence` defines presentation order. Timestamps MUST NOT repair or override
-sequence because clocks can skew. Two different events with the same sequence,
-or one identity with different immutable content, is a protocol/integrity
-conflict and triggers resync; the client MUST NOT choose by timestamp.
-
-Cursors are opaque and scoped to `(deploymentId, instanceId, sessionId)`.
-They MUST NOT be reused across Bridge deployments, desktops, or sessions.
-
-## Immutable event envelope
-
-After the desktop commits an event, its identity, kind, sequence, safe payload,
-and authoritative timestamps are immutable. Corrections are new events that
-reference the earlier event; in-place edits or deletions cannot erase historical
-failures. A future redaction contract may replace sensitive display content but
-must leave a visible, ordered redaction tombstone and cannot imply success.
-
-The protocol MUST define canonical encoding, strict validation, size bounds,
-and unknown-version behavior. Unknown mandatory kinds/versions fail closed and
-request a compatible snapshot rather than being silently dropped.
-
-## Required event kinds
-
-The initial taxonomy MUST support these immutable user-visible kinds (wire names
-are canonical only when defined by the Bridge/desktop protocol):
-
-| Kind | Minimum safe meaning |
-|---|---|
-| `user.message` | Desktop-accepted user-authored message and client request identity |
-| `assistant.message` | Assistant-authored content with turn identity and completion state |
-| `progress` | Ordered user-relevant progress/status update |
-| `subagent.created` | Subagent identity, safe label/title, parent relation, and state |
-| `subagent.status` | Ordered subagent lifecycle transition |
-| `subagent.link` | Safe resolvable reference scoped to the same owning desktop |
-| `tool.summary` | Safe tool name/category and user-relevant outcome summary |
-| `tool.failure` | Safe visible tool failure; sensitive input/details excluded |
-| `provider.limit` | Provider/model quota, rate, context, or usage-limit failure, including messages such as `usage limit has been reached` |
-| `provider.error` | Other safe provider/model error or unavailability |
-| `backend.error` | Desktop/backend processing failure |
-| `session.error` | Session lifecycle/state failure |
-| `turn.interrupted` | Turn stopped, cancelled, disconnected, or otherwise not completed, with safe reason |
-| `request.delivery` | Authoritative outcome of a mobile request: accepted, rejected, duplicate, expired, or indeterminate |
-
-A tool failure, backend/session failure, provider limit, interrupted turn, or
-subagent link MUST remain visible at its ordered position. Tool detail MAY be
-collapsed in the UI, but its user-relevant failure cannot be omitted.
-
-## Safe error payload
-
-Every error/failure event carries a safe, displayable structure:
+A Mobile binding is scoped to exactly one:
 
 ```text
-source        stable subsystem class (provider, model, tool, backend, session, transport)
-category      stable machine-readable category
-message       sanitized user-facing explanation
-retryability  retryable | not-retryable | unknown
-correlationId safe identifier tying the failure to a turn/request/tool when available
+(deploymentId, instanceId, bindingId)
 ```
 
-Optional safe provider/model/tool labels MAY be included. The payload MUST NOT
-contain raw stack traces, secrets, tokens, source credentials, hidden/system
-prompts, sensitive tool input, unrestricted environment data, or raw provider
-objects. Sanitization occurs on the authoritative desktop before persistence.
-The client MUST not reconstruct hidden detail from logs.
+A v1 timeline event contains:
 
-## Request delivery semantics
+```text
+eventId, sessionId, cursor, occurredAtMs, payload
+```
 
-A mobile-generated request uses a stable idempotency key scoped to one desktop
-and session. Local states such as `queued`, `sending`, and `awaiting confirmation`
-are outbox presentation, not authoritative session events.
+- Opaque protocol IDs (`deploymentId`, `instanceId`, `bindingId`, `eventId`,
+  command/request/idempotency/subscription IDs) are canonical base64url encodings
+  of exactly 16 random bytes.
+- `sessionId`, `workspaceId`, and the persisted `messageId` are Desktop-owned
+  safe generic IDs of 1–128 characters; Mobile must not generate or reinterpret
+  them as opaque protocol IDs.
+- `cursor` is a canonical unsigned 64-bit decimal string. It is scoped to one
+  session under the active binding's deployment and Desktop instance.
+- `occurredAtMs` is display metadata. It never overrides cursor order.
 
-The desktop emits `request.delivery` when it can authoritatively classify the
-request:
+Bridge v1 has **no separate `sequence`, `recordedAt`, `schemaVersion`, or
+`correlationId` fields** in a timeline event. Clients must not require those
+future fields or synthesize them into the normative v1 envelope.
 
-- `accepted`: persisted/accepted for processing; not equivalent to successful
-  assistant or tool completion;
-- `rejected`: not accepted, with safe reason;
-- `duplicate`: an earlier request with the same idempotency key controls outcome;
-- `expired`: no longer eligible for acceptance; or
-- `indeterminate`: the desktop cannot establish a stronger outcome.
+## Current v1 timeline payloads
 
-The UI MUST NOT display “sent”, “completed”, or success solely because bytes
-left the phone, WSS acknowledged a frame, the Bridge accepted a route, or a
-connectivity banner is green.
+The closed v1 payload union is:
 
-## Connectivity versus persisted failure
+- `user.message`: text;
+- `assistant.message`: text and `streaming | complete | interrupted` state;
+- `progress`: bounded label and `started | updated | completed` state;
+- `tool.status`: bounded tool name and `started | completed | failed` state;
+- `subagent.status`: linked subagent session, name, and finite lifecycle state;
+- `error`: finite source/code, retryability, and Desktop-sanitized display text;
+- `session.status`: finite session state.
 
-Connectivity is ephemeral device state and appears as a banner/status indicator
-(e.g. offline, reconnecting, desktop unavailable). It is not inserted as a
-persisted session failure unless the authoritative desktop records a relevant
-request/turn outcome.
+Unknown kinds, fields, versions, malformed IDs, non-canonical cursors, or
+out-of-bound content fail strict protocol parsing. Error display text is
+Desktop-authored safe user content; it must not contain tokens, credentials,
+raw provider objects, stack traces, hidden prompts, unrestricted tool input, or
+host paths.
 
-Conversely, a persisted `request.delivery`, `tool.failure`, `provider.limit`,
-`provider.error`, `backend.error`, `session.error`, or `turn.interrupted` event
-MUST remain inline after connectivity recovers. A banner cannot replace it.
-When a disconnect leaves request delivery unknown, the outbox shows uncertainty
-until replay yields an authoritative event or the desktop records
-`indeterminate`; the client does not infer success or failure.
+## Snapshot, replay, and live application
 
-## Ingestion, dedupe, and gaps
+For each session Mobile stores the last contiguous cursor together with the
+accepted events. The v1 recovery flow is:
 
-For each session the mobile replica stores the last contiguous `sequence` and
-corresponding `cursor` transactionally with events.
+1. Request `session.snapshot(sessionId)`.
+2. Atomically replace the cached descriptor and ordered events with the returned
+   snapshot, preserving `truncatedBefore` and `throughCursor`.
+3. Request `session.subscribe(sessionId, afterCursor = throughCursor)`.
+4. Apply the returned continuous replay, then matching live `timeline.event`
+   frames for the exact binding, subscription, and session.
+5. Accept only the next cursor. Byte-equivalent duplicate events are ignored.
+6. A decreasing, conflicting, skipped, ahead, wrong-route, unknown, or pruned
+   cursor enters `resync-required` and restarts from a fresh snapshot.
 
-1. Validate desktop/session namespace, schema, identity, and signature/channel.
-2. If `(deploymentId, instanceId, sessionId, eventId)` exists with identical immutable
-   content, treat it as a duplicate and make no visible duplicate.
-3. If identity exists with different content, or sequence is already occupied
-   by another event, quarantine the conflicting data and start snapshot/resync.
-4. If `sequence == lastContiguous + 1`, append transactionally and advance.
-5. If `sequence > lastContiguous + 1`, record a gap, do not present later events
-   as a contiguous completed history, and request replay from the last good
-   cursor.
-6. If `sequence <= lastContiguous` but identity is unknown, treat it as rollback
-   or corruption and resync; never append by arrival order.
+A non-empty replay after cursor `N` starts at `N + 1`, is consecutive, and ends
+at the returned `throughCursor`. An empty replay preserves the supplied cursor
+as `throughCursor`. If Desktop cannot provide a continuous bounded replay, it
+returns non-retryable `RESYNC_REQUIRED` with `currentCursor`.
 
-Later events MAY be temporarily buffered with strict bounds. The UI must expose
-that history is syncing rather than hiding the gap or declaring a turn complete.
+Snapshot and replay each contain at most 200 events. Bridge has no payload replay
+buffer, so no subscription or delivery obligation survives disconnect.
 
-## Reconnect, replay, snapshot, and resync
+## Command and message delivery semantics
 
-On reconnect, mobile sends the session's last verified cursor. The desktop
-replays events after it, including all visible failures. Replay is idempotent.
+Every command is scoped by `bindingId` and correlated by `commandId`; every
+side-effecting retry decision also uses its stable idempotency key.
 
-If the cursor is unknown, expired, pruned, from another namespace, or integrity
-checks fail, mobile requests a desktop-authored snapshot. A snapshot includes:
+`session.send-message` is successful only when Desktop returns all of:
 
-- owning `deploymentId`, `instanceId`, and `sessionId`;
-- snapshot version/base cursor and the covered sequence range;
-- ordered immutable event material or a canonical retained representation;
-- explicit retention/redaction tombstones where history is unavailable; and
-- integrity metadata defined by the canonical protocol.
+```text
+accepted: true
+messageId: Desktop-persisted safe generic ID
+userMessageEventId: Bridge timeline event ID
+cursor: authoritative session cursor
+```
 
-Snapshot application is atomic. Events arriving after its base are replayed in
-sequence. Mobile MUST NOT merge snapshots by timestamp, discard unmatched local
-failures silently, or carry one desktop's cache into another namespace.
+Mobile must preserve this tuple. It must not synthesize `messageId`, treat a
+WebSocket send as persistence, or report success when Desktop's persisted
+acknowledgement is missing or conflicting. That ambiguity is non-retryable
+`RESYNC_REQUIRED`.
 
-If a desktop's retention policy legitimately removes history, the snapshot must
-show an ordered “history unavailable/retained boundary” marker rather than
-fabricating continuity. Client-local unsent requests remain in the outbox and
-are reconciled by idempotency key; they are not inserted into the authoritative
-timeline until accepted by desktop.
+Every routed terminal path that can still reach Mobile returns a correlated
+`command.result`:
 
-## Conflict handling
+- before Desktop delivery, `UNAVAILABLE` is retryable;
+- after delivery may have occurred, read-only commands use retryable
+  `UNAVAILABLE`;
+- `session.send-message` and `session.cancel` use non-retryable
+  `DELIVERY_UNKNOWN` with no retry delay.
 
-On immutable-content, sequence, cursor, or snapshot conflicts the client:
+If Mobile's own socket disappears before a command result arrives, it applies
+the same conservative local classification: mutating commands settle as
+`DELIVERY_UNKNOWN`; read-only commands settle as `UNAVAILABLE`. It never blindly
+retries a possible side effect.
 
-1. stops applying conflicting data for that session;
-2. preserves forensic-safe metadata without secrets;
-3. shows a synchronization/integrity problem without rewriting prior events;
-4. performs one bounded canonical resync; and
-5. if conflict persists, fails closed and requires user-visible recovery rather
-   than choosing a convenient branch.
+Connectivity is ephemeral state shown separately from the persisted timeline.
+A reconnect banner cannot erase an ordered `error`, interrupted assistant
+message, failed tool status, or other Desktop-authored event.
 
-The desktop remains authoritative, but “authoritative” does not permit the
-client to silently erase a previously displayed user-visible failure. Any
-canonical correction/redaction must arrive as explicit ordered protocol data.
+## Conflict and fail-closed behavior
 
-## Conformance examples
+On identity, route, content, cursor, or snapshot conflict, Mobile:
 
-A fixture suite MUST cover at least:
+1. stops applying data for that session;
+2. retains only forensic-safe metadata without secrets or payload logs;
+3. exposes `resync-required`;
+4. performs one bounded canonical snapshot/resubscribe; and
+5. requires explicit recovery if the conflict persists.
 
-- duplicate replay after reconnect;
-- a gap before a `provider.limit` event containing `usage limit has been reached`;
-- tool failure followed by assistant explanation, preserving both;
-- backend/session error and interrupted turn at their original positions;
-- subagent creation, status, and link across reconnect;
-- Bridge acknowledgement without desktop `request.delivery` (still uncertain);
-- accepted request followed by provider failure (never shown as successful turn);
-- conflicting event content/sequence forcing resync; and
-- two desktops using the same `sessionId`/`eventId` values without collision.
+Credential ambiguity is separate from timeline resync. Pairing interruption,
+rotation delivery ambiguity, rotation vault-write failure, revocation ambiguity,
+expiry, and revocation use their explicit lifecycle states and block ordinary
+commands until recovery.
+
+## Non-normative future taxonomy
+
+Names previously proposed here—including `subagent.created`, `subagent.link`,
+`tool.summary`, `tool.failure`, `provider.limit`, `provider.error`,
+`backend.error`, `session.error`, `turn.interrupted`, `request.delivery`,
+redaction tombstones, a separate sequence number, and richer correlation
+metadata—are **future product taxonomy only**. They are not Bridge v1 wire kinds
+or required fields.
+
+Adding any of them requires a versioned protocol change, updated strict schemas,
+conformance vectors, artifact hashes, Desktop and Mobile consumers, security
+review, and migration behavior. Until then, clients implement only the closed v1
+union above.

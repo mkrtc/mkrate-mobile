@@ -64,6 +64,10 @@ export class FakeWebSocket implements WebSocketLike {
     this.onclose?.({ code, reason });
   }
 
+  error(message = "deterministic socket error"): void {
+    this.onerror?.({ message });
+  }
+
   deliver(message: MobileServerMessage): void {
     if (this.closed) throw new Error("cannot deliver to closed fake socket");
     this.onmessage?.({ data: serializeBridgeMessage(message) });

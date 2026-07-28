@@ -1,11 +1,12 @@
 # Mkrate Mobile
 
 > [!IMPORTANT]
-> **No production mobile application exists in this repository yet.** It
-> contains a disposable Expo/Rust native-runtime research lab that was built
-> against a superseded opaque end-to-end-encrypted relay design. That lab is
-> historical evidence only: it is not the active Bridge client, a product
-> scaffold, a beta, a published package, or a deployed service.
+> **No production mobile application exists in this repository yet.** The
+> executable [`spikes/bridge-v1-headless`](spikes/bridge-v1-headless/) package is
+> a non-UI Trusted Bridge v1 client and deterministic wire-contract test harness;
+> it is not a product scaffold, beta, published package, or deployed service.
+> The separate Expo/Rust lab targets the retired encrypted-relay design and is
+> historical evidence only.
 
 Mkrate Mobile is the planned thin mobile client for independently
 self-hosted **Mkrate Bridge** deployments. Anyone can run their own Bridge
@@ -26,6 +27,13 @@ transport, explicit desktop approval for every pairing, and Bridge-issued
 opaque tokens instead of a client-side cryptographic handshake. See
 [Architecture](docs/architecture.md) and [Threat model](docs/threat-model.md)
 for the full model.
+
+The executable [`spikes/bridge-v1-headless`](spikes/bridge-v1-headless/)
+package consumes the exact vendored Bridge protocol artifact and exercises URL
+policy, pairing, credential lifecycle, reconnect, restricted commands, and
+timeline resync without a UI. It is the active integration evidence for the
+Bridge wire contract, but remains disposable headless test code rather than the
+production app.
 
 The disposable [`spikes/expo-prebuild`](spikes/expo-prebuild/README.md) lab
 was built against the old relay/Noise design. It remains in Git temporarily
@@ -86,13 +94,14 @@ Canonical brand sources live in the Mkrate Desktop repository under
 ## Scope of the current phase
 
 The normative docs in this repository now describe the trusted Bridge v1
-architecture. No executable Bridge client exists yet, and no Bridge/protocol
-package has been published or deployed. The historical
-`spikes/expo-prebuild` lab may still answer narrow Expo/React Native
+architecture. An executable **headless** Bridge client exists only as the
+`spikes/bridge-v1-headless` integration harness; no production mobile UI,
+Bridge/protocol publication, hosted deployment, or store build exists. The
+historical `spikes/expo-prebuild` lab may still answer narrow Expo/React Native
 runtime-feasibility questions (see the
 [runtime decision brief](docs/decisions/react-native-runtime.md)), but new
-work targets the Bridge model described here, not the retired relay/Noise
-design.
+product work targets the Bridge model described here, not the retired
+relay/Noise design.
 
 ## Contributing and security
 

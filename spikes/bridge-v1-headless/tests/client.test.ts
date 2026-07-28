@@ -276,17 +276,150 @@ describe("pairing and auth state machine", () => {
     expect(client.state.kind).toBe("credential-unknown");
   });
 
-  test("terminal revoked close deletes the vault credential and rejects pending commands", async () => {
+  test("terminal revoked close deletes the vault credential and settles pending commands", async () => {
     const binding = storedBinding();
     const { client, server, vault } = await buildClient(binding);
     await authenticateClient(client, server, binding);
-    const pending = client.listLocalWorkspaces();
+    const pending = client.sendTextMessage(opaque(901), "may already be persisted");
     server.latestSocket.close(CLOSE_CODES.revoked, "revoked");
-    await expect(pending).rejects.toThrow("closed");
+    const result = await pending;
+    expect(result).toMatchObject({
+      outcome: "error",
+      command: "session.send-message",
+      error: { code: "DELIVERY_UNKNOWN", retryable: false, retryAfterMs: null },
+    });
     await flushMicrotasks();
     expect(client.state).toEqual({ kind: "revoked", bindingId: binding.bindingId });
     expect(await vault.get(binding.bindingId)).toBeUndefined();
     expect(() => client.listLocalWorkspaces()).toThrow("No active binding");
+  });
+
+  test("settles negotiate, pairing, auth, rotate, and revoke on socket close or error", async () => {
+    const negotiating = await buildClient();
+    const connect = negotiating.client.connect(F.deploymentId);
+    await flushMicrotasks();
+    negotiating.server.latestSocket.close(1006, "negotiation-lost");
+    await expect(connect).rejects.toThrow("interrupted");
+    expect(negotiating.client.state).toEqual({ kind: "connection-interrupted", operation: "negotiate" });
+
+    const pairing = await buildClient();
+    const pair = pairing.client.pairWithManual({
+      deploymentId: F.deploymentId,
+      instanceId: F.instanceId,
+      manualCode: "ABCD-2345",
+      deviceName: "Phone",
+    });
+    await flushMicrotasks();
+    const pairNegotiate = pairing.server.lastClientMessage("deployment.negotiate") as Extract<MobileClientMessage, { type: "deployment.negotiate" }>;
+    pairing.server.send(acceptedFor(pairNegotiate.requestId));
+    await flushMicrotasks();
+    pairing.server.latestSocket.close(1006, "pairing-lost");
+    await expect(pair).rejects.toThrow("interrupted");
+    expect(pairing.client.state.kind).toBe("pairing-interrupted");
+
+    const binding = storedBinding();
+    const authenticating = await buildClient(binding);
+    await connectAndAccept(authenticating.client, authenticating.server);
+    const auth = authenticating.client.authenticate(binding);
+    authenticating.server.latestSocket.error();
+    await expect(auth).rejects.toThrow("interrupted");
+    expect(authenticating.client.state.kind).toBe("reconnecting");
+
+    const rotating = await buildClient(binding);
+    await authenticateClient(rotating.client, rotating.server, binding);
+    const rotate = rotating.client.rotateToken();
+    rotating.server.latestSocket.close(1006, "rotation-lost");
+    await expect(rotate).rejects.toThrow("interrupted");
+    expect(rotating.client.state).toEqual({
+      kind: "credential-unknown",
+      bindingId: binding.bindingId,
+      reason: "rotation-interrupted",
+    });
+
+    const revoking = await buildClient(binding);
+    await authenticateClient(revoking.client, revoking.server, binding);
+    const revoke = revoking.client.revoke();
+    revoking.server.latestSocket.close(1006, "revocation-lost");
+    await expect(revoke).rejects.toThrow("interrupted");
+    expect(revoking.client.state).toEqual({
+      kind: "credential-unknown",
+      bindingId: binding.bindingId,
+      reason: "revocation-interrupted",
+    });
+  });
+
+  test("rotation vault failure sends no ack and fails closed without an unhandled rejection", async () => {
+    class FailRotatedPutVault implements CredentialVault {
+      value: StoredBinding;
+      constructor(binding: StoredBinding) { this.value = binding; }
+      async get(bindingId: string): Promise<StoredBinding | undefined> { return bindingId === this.value.bindingId ? this.value : undefined; }
+      async put(binding: StoredBinding): Promise<void> {
+        if (binding.bindingToken === F.rotatedBindingToken) throw new Error("secure storage locked");
+        this.value = binding;
+      }
+      async delete(): Promise<void> {}
+      async list(): Promise<readonly StoredBinding[]> { return [this.value]; }
+    }
+
+    const binding = storedBinding();
+    const vault = new FailRotatedPutVault(binding);
+    const server = new FakeBridgeServer();
+    const client = new MobileBridgeClient({
+      bridgeUrl,
+      allowInsecureLoopback: false,
+      vault,
+      webSocketFactory: server.factory(),
+      clock: new ManualClock(now),
+      logger: new BufferLogger([F.bindingToken, F.rotatedBindingToken]),
+      ids: deterministicIds(),
+    });
+    await authenticateClient(client, server, binding);
+    const rotate = client.rotateToken({ idempotencyKey: F.idempotencyKey });
+    const request = server.lastClientMessage("mobile.token.rotate") as Extract<MobileClientMessage, { type: "mobile.token.rotate" }>;
+    server.send({
+      type: "mobile.token.rotated",
+      deploymentId: F.deploymentId,
+      instanceId: F.instanceId,
+      bindingId: F.bindingId,
+      bindingToken: F.rotatedBindingToken,
+      tokenExpiresAtMs: now + 120_000,
+      previousTokenGraceEndsAtMs: now + 5_000,
+      requestId: request.requestId,
+      version: BRIDGE_PROTOCOL_VERSION,
+    });
+    await expect(rotate).rejects.toThrow("credential state is unknown");
+    expect(vault.value.bindingToken).toBe(F.bindingToken);
+    expect(server.messages.some((message) => message.type === "mobile.token.rotate-ack")).toBe(false);
+    expect(client.state).toEqual({
+      kind: "credential-unknown",
+      bindingId: F.bindingId,
+      reason: "rotation-vault-write-failed",
+    });
+    expect(() => client.listLocalWorkspaces()).toThrow("credential outcome is unknown");
+  });
+
+  test("finite duplicate rotation outcome enters explicit recovery-only credential state", async () => {
+    const binding = storedBinding();
+    const { client, server } = await buildClient(binding);
+    await authenticateClient(client, server, binding);
+    const rotate = client.rotateToken({ idempotencyKey: F.idempotencyKey });
+    const request = server.lastClientMessage("mobile.token.rotate") as Extract<MobileClientMessage, { type: "mobile.token.rotate" }>;
+    server.send({
+      type: "bridge.error",
+      requestId: request.requestId,
+      code: "CREDENTIAL_DELIVERY_UNKNOWN",
+      retryable: false,
+      retryAfterMs: null,
+      version: BRIDGE_PROTOCOL_VERSION,
+    });
+    await expect(rotate).rejects.toThrow("CREDENTIAL_DELIVERY_UNKNOWN");
+    expect(client.state).toEqual({
+      kind: "credential-unknown",
+      bindingId: F.bindingId,
+      reason: "rotation-delivery-unknown",
+    });
+    expect(() => client.listLocalWorkspaces()).toThrow("credential outcome is unknown");
+    expect(server.messages.some((message) => message.type === "mobile.token.rotate-ack")).toBe(false);
   });
 
   test("auth, reconnect, revocation, expiry, and rotation use Bridge-issued tokens", async () => {
@@ -312,6 +445,12 @@ describe("pairing and auth state machine", () => {
     const rotated = await rotate;
     expect(rotated.previousTokenGraceEndsAtMs).toBe(now + 5_000);
     expect((await vault.get(F.bindingId))?.bindingToken).toBe(F.rotatedBindingToken);
+    expect(server.lastClientMessage("mobile.token.rotate-ack")).toMatchObject({
+      deploymentId: F.deploymentId,
+      instanceId: F.instanceId,
+      bindingId: F.bindingId,
+      rotationRequestId: rotateReq.requestId,
+    });
 
     const reconnect = client.reconnect({ ...binding, bindingToken: F.rotatedBindingToken, tokenExpiresAtMs: now + 120_000 });
     await flushMicrotasks();
@@ -390,6 +529,30 @@ describe("restricted commands and ambiguous delivery", () => {
     await expect(client.sendTextMessage(opaque(901), "ambiguous")).rejects.toThrow(AmbiguousSendError);
     expect(server.messages.length).toBe(before + 1);
     expect(server.messages.filter((message) => message.type === "command.request").length).toBe(1);
+  });
+
+  test("socket interruption returns correlated DELIVERY_UNKNOWN only for mutating commands", async () => {
+    const binding = storedBinding();
+    const { client, server } = await buildClient(binding);
+    await authenticateClient(client, server, binding);
+    const read = client.listLocalWorkspaces({ commandId: opaque(950) });
+    const mutate = client.sendTextMessage(opaque(901), "may commit", { commandId: opaque(951) });
+    server.latestSocket.close(1006, "network-lost");
+    await expect(read).resolves.toMatchObject({
+      bindingId: binding.bindingId,
+      commandId: opaque(950),
+      outcome: "error",
+      command: "workspace.list-local",
+      error: { code: "UNAVAILABLE", retryable: true, retryAfterMs: 1_000 },
+    });
+    await expect(mutate).resolves.toMatchObject({
+      bindingId: binding.bindingId,
+      commandId: opaque(951),
+      outcome: "error",
+      command: "session.send-message",
+      error: { code: "DELIVERY_UNKNOWN", retryable: false, retryAfterMs: null },
+    });
+    expect(client.state.kind).toBe("reconnecting");
   });
 });
 
