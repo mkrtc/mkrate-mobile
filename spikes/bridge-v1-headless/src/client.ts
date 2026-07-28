@@ -3,6 +3,7 @@ import {
   BRIDGE_PROTOCOL_VERSION,
   COMMAND_CAPABILITIES,
   CREDENTIAL_DELIVERY_OUTCOMES,
+  CLOSE_CODES,
   type CommandCapability,
   type CommandPayload,
   type CommandResultBody,
@@ -361,9 +362,23 @@ export class MobileBridgeClient {
         this.#logger.warn("message.rejected", { message: error instanceof Error ? error.message : String(error) });
       }
     };
-    socket.onclose = () => {
+    socket.onclose = (event) => {
+      const binding = this.#activeBinding;
+      if (event.code === CLOSE_CODES.revoked && binding !== null) {
+        void this.#handleRevoked(binding.bindingId);
+      } else if (event.code === CLOSE_CODES.expired && binding !== null) {
+        this.#state = { kind: "token-expired", bindingId: binding.bindingId };
+      }
+      if (this.#commands.size > 0) {
+        const error = new BridgeProtocolError(
+          event.code === CLOSE_CODES.revoked ? "TOKEN_REVOKED" : event.code === CLOSE_CODES.expired ? "TOKEN_EXPIRED" : "UNAVAILABLE",
+          "Bridge socket closed before the command completed",
+        );
+        for (const pending of this.#commands.values()) pending.reject(error);
+        this.#commands.clear();
+      }
       if (this.#state.kind !== "closed" && this.#state.kind !== "revoked" && this.#state.kind !== "token-expired") {
-        this.#logger.warn("socket.closed", { state: this.#state.kind });
+        this.#logger.warn("socket.closed", { state: this.#state.kind, code: event.code });
       }
     };
   }

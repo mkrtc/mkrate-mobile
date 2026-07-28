@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   BRIDGE_PROTOCOL_VERSION,
   COMMAND_CAPABILITIES,
+  CLOSE_CODES,
   encodeBase64Url,
   serializePairingQrPayload,
   type CommandPayload,
@@ -273,6 +274,19 @@ describe("pairing and auth state machine", () => {
     server.send(approvedFor(request));
     await expect(pair).rejects.toThrow("credential");
     expect(client.state.kind).toBe("credential-unknown");
+  });
+
+  test("terminal revoked close deletes the vault credential and rejects pending commands", async () => {
+    const binding = storedBinding();
+    const { client, server, vault } = await buildClient(binding);
+    await authenticateClient(client, server, binding);
+    const pending = client.listLocalWorkspaces();
+    server.latestSocket.close(CLOSE_CODES.revoked, "revoked");
+    await expect(pending).rejects.toThrow("closed");
+    await flushMicrotasks();
+    expect(client.state).toEqual({ kind: "revoked", bindingId: binding.bindingId });
+    expect(await vault.get(binding.bindingId)).toBeUndefined();
+    expect(() => client.listLocalWorkspaces()).toThrow("No active binding");
   });
 
   test("auth, reconnect, revocation, expiry, and rotation use Bridge-issued tokens", async () => {
