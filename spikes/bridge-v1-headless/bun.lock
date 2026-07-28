@@ -14,7 +14,7 @@
     },
   },
   "packages": {
-    "@mkrate/bridge-protocol": ["@mkrate/bridge-protocol@../../vendor/mkrate-bridge-protocol-1.0.0.tgz", { "dependencies": { "@noble/hashes": "2.2.0", "zod": "4.3.5" } }, "sha512-Jt4LfO06MsMZovID2MZzbdsClwWAe/iPk8Kil6Yu456T0CNyYh8BUZMbirxQN5UlCeW34OajqCXJPEis6Lc01w=="],
+    "@mkrate/bridge-protocol": ["@mkrate/bridge-protocol@../../vendor/mkrate-bridge-protocol-1.0.0.tgz", { "dependencies": { "@noble/hashes": "2.2.0", "zod": "4.3.5" } }, "sha512-f8Gs72YsWfndkqEqZeu4URPbJjkV7thKNQClZvgbkJkxHduxIwVGpeWja3MsbOYy9l2WwvGkfPXWdAayqOMDug=="],
 
     "@noble/hashes": ["@noble/hashes@2.2.0", "", {}, "sha512-IYqDGiTXab6FniAgnSdZwgWbomxpy9FtYvLKs7wCUs2a8RkITG+DFGO1DM9cr+E3/RgADRpFjrKVaJ1z6sjtEg=="],
 

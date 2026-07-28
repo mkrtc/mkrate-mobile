@@ -106,6 +106,14 @@ interface PendingCommand {
   readonly reject: (reason: unknown) => void;
 }
 
+type CommandSuccessResult = Extract<CommandResultBody, { outcome: "success" }>;
+type CommandErrorResult = Extract<CommandResultBody, { outcome: "error" }>;
+export type SendTextMessageResult =
+  | (Omit<CommandErrorResult, "command"> & { readonly command: "session.send-message" })
+  | (Omit<CommandSuccessResult, "result"> & {
+      readonly result: Extract<CommandSuccessResult["result"], { command: "session.send-message" }>;
+    });
+
 interface PendingPairing {
   readonly requestId: string;
   readonly pairingRequestId: string;
@@ -329,8 +337,10 @@ export class MobileBridgeClient {
     return this.#sendCommand({ command: "session.subscribe", sessionId, afterCursor }, options);
   }
 
-  sendTextMessage(sessionId: string, text: string, options?: CommandSendOptions): Promise<CommandResultBody> {
-    return this.#sendCommand({ command: "session.send-message", sessionId, text }, options);
+  sendTextMessage(sessionId: string, text: string, options?: CommandSendOptions): Promise<SendTextMessageResult> {
+    // Command/result correlation below guarantees a successful response carries
+    // the exact session.send-message result without dropping its persisted ID.
+    return this.#sendCommand({ command: "session.send-message", sessionId, text }, options) as Promise<SendTextMessageResult>;
   }
 
   cancelSession(sessionId: string, options?: CommandSendOptions): Promise<CommandResultBody> {

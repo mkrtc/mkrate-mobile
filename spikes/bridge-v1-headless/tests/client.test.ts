@@ -336,22 +336,44 @@ describe("restricted commands and ambiguous delivery", () => {
     const result = await list;
     expect(result.outcome).toBe("success");
 
-    const send = client.sendTextMessage(opaque(901), "hello desktop");
+    const canonicalResult = {
+      command: "session.send-message" as const,
+      accepted: true as const,
+      messageId: "persisted-user-901",
+      userMessageEventId: opaque(902),
+      cursor: "1",
+    };
+    const send = client.sendTextMessage(opaque(901), "hello desktop", { idempotencyKey: F.idempotencyKey });
     const sendReq = server.lastClientMessage("command.request") as Extract<MobileClientMessage, { type: "command.request" }>;
     expect(sendReq.payload).toEqual({ command: "session.send-message", sessionId: opaque(901), text: "hello desktop" });
-    server.send(commandSuccess(sendReq, { command: "session.send-message", accepted: true, userMessageEventId: opaque(902), cursor: "1" }));
-    expect((await send).outcome).toBe("success");
+    server.send(commandSuccess(sendReq, canonicalResult));
+    const sendResult = await send;
+    expect(sendResult.outcome).toBe("success");
+    if (sendResult.outcome === "success") expect(sendResult.result).toEqual(canonicalResult);
+
+    const duplicate = client.sendTextMessage(opaque(901), "hello desktop", {
+      idempotencyKey: F.idempotencyKey,
+      commandId: opaque(903),
+    });
+    const duplicateReq = server.lastClientMessage("command.request") as Extract<MobileClientMessage, { type: "command.request" }>;
+    expect(duplicateReq.idempotencyKey).toBe(sendReq.idempotencyKey);
+    server.send(commandSuccess(duplicateReq, canonicalResult));
+    const duplicateResult = await duplicate;
+    expect(duplicateResult.outcome).toBe("success");
+    if (sendResult.outcome === "success" && duplicateResult.outcome === "success") {
+      expect(duplicateResult.result).toEqual(sendResult.result);
+    }
   });
 
   test("denies ungranted capabilities and refuses blind retry after ambiguous send", async () => {
-    const binding = storedBinding({ grantedCapabilities: ["session.list"] });
+    const binding = storedBinding({ grantedCapabilities: ["session.send-message"] });
     const { client, server } = await buildClient(binding);
     await authenticateClient(client, server, binding, binding.grantedCapabilities);
     expect(() => client.listLocalWorkspaces()).toThrow(CapabilityDeniedError);
 
     server.latestSocket.failNextSend = true;
     const before = server.messages.length;
-    await expect(client.listSessions(null)).rejects.toThrow(AmbiguousSendError);
+    await expect(client.sendTextMessage(opaque(901), "ambiguous")).rejects.toThrow(AmbiguousSendError);
     expect(server.messages.length).toBe(before + 1);
     expect(server.messages.filter((message) => message.type === "command.request").length).toBe(1);
   });
