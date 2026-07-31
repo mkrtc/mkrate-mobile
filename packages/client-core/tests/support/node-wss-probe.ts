@@ -68,7 +68,9 @@ async function main(): Promise<void> {
     running.push(good);
     const received: string[] = [];
     let extensions: string | undefined;
+    let connectionCount = 0;
     good.wss.on("connection", (socket, request) => {
+      connectionCount += 1;
       extensions = request.headers["sec-websocket-extensions"];
       socket.on("message", (data) => received.push(data.toString("utf8")));
     });
@@ -89,11 +91,18 @@ async function main(): Promise<void> {
     connection.send(frame);
     await new Promise((resolve) => setTimeout(resolve, 25));
     assert(received.length === 0 && extensions === undefined);
-    factory.releaseWithheldAck();
+    factory.disconnectCurrent();
+    const restartedFactory = new TestOnlyNodeWssFactory({
+      caCertPath: certificates.ca,
+      tlsServerName: "bridge.localhost",
+      withheldAckPath: ackPath,
+    });
+    await restartedFactory.open(good.origin, "/v1/mobile", { ...observer, connectionEpoch: 2 });
+    restartedFactory.releaseWithheldAck();
     await new Promise((resolve) => setTimeout(resolve, 25));
     const receivedAfterRelease = [...received];
-    assert(receivedAfterRelease.length === 1 && receivedAfterRelease[0] === frame);
-    factory.disconnectCurrent();
+    assert(receivedAfterRelease.length === 1 && receivedAfterRelease[0] === frame && connectionCount === 2);
+    restartedFactory.disconnectCurrent();
     await close(good);
     running.splice(running.indexOf(good), 1);
 

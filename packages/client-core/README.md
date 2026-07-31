@@ -31,7 +31,25 @@ with the Node `ws` package, an explicit test CA plus normal
 `bridge.localhost` hostname verification, and subprocess-persistent 0600 JSON
 vault/replica files inside coordinator-owned 0700 directories. The closed
 NDJSON driver exposes only finite states, counts, cursors, booleans, and logical
-`primary` aliases; QR/token/payload bytes never enter stdout.
+`primary` aliases; QR/token/payload bytes and protocol identifiers never enter
+stdout. Its deployment negotiation uses the strict SemVer
+`1.0.0-wave-d-e2e`.
+
+The send-message control has a closed `reconcile` mode (`fresh`, `begin`,
+`same`, or `conflict`). `fresh` is an ordinary core-generated-ID send and never
+touches the journal. The first `begin` request crash-atomically records its command ID,
+idempotency key, and canonical input in a private test state file. Same-ID
+retries require a new physical driver process: `same` permits only identical
+input, while `conflict` permits only changed input so the integrated Bridge can
+prove `IDEMPOTENCY_CONFLICT`. Each same-ID attempt requires another process
+restart because the production core forbids ID reuse within one lifetime.
+These internal IDs and inputs never appear in control results.
+
+A durable replica resync marker is reported as the distinct safe
+`resync-required` driver state across restart. General commands cannot clear
+it; only `mobile.replica.replace`, backed by one atomic snapshot replacement,
+can. A withheld rotation acknowledgement is persisted and may be released
+after restart only once the new WSS connection is authenticated.
 
 Direct Bun 1.3.14 launch transparently re-execs the unopened driver under Node
 with the pinned `tsx` loader because Bun shadows the `ws` package and does not

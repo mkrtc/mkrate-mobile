@@ -156,9 +156,16 @@ raw wire frames, tokens, pairing material, and application payload have no
 logger field. Authentication, token operations, commands, subscriptions, and
 timeline events are fenced by the exact binding tuple and current connection
 or operation epoch. Rotation is acknowledged to the Bridge only after the vault
-reports a durable compare-and-swap commit; revoke settles to the caller only
-after tuple-scoped vault and replica cleanup commit. Resync remains terminal
-until a replacement snapshot transaction commits.
+reports a durable compare-and-swap commit; the Wave D driver can persist a
+withheld acknowledgement across process restart but releases it only from a
+new authenticated core connection. Revoke settles to the caller only after
+tuple-scoped vault and replica cleanup commit, and the test driver persists the
+safe revoked marker across restart. Resync remains terminal, is surfaced as a
+distinct safe driver state, and cannot be cleared through the general command
+surface: only a replacement snapshot transaction commits recovery. Test-only
+same-ID reconciliation persists identifiers and canonical input in a private
+0600 state file while exposing neither through the closed control output; every
+same-ID attempt is fenced to a new physical process lifetime.
 
 These controls cannot prove that a future Keychain/Keystore adapter is atomic,
 non-backed-up, hardware-bound, or secret-safe. The Wave D test-only adapters can

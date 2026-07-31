@@ -45,8 +45,13 @@ Bridge/Desktop/Mobile run and independent review still pending**.
 
 Mobile now has a closed-NDJSON driver over the production client core, a real
 Node WSS adapter with explicit test-CA/hostname verification, and explicitly
-test-only subprocess-persistent vault/replica files. This does not satisfy the
-Wave D exit gate until the shared cross-repository failure matrix passes.
+test-only subprocess-persistent vault/replica files. The driver also has
+private restart-fenced same-ID send-message reconciliation, distinct sticky
+`resync-required` reporting cleared only through atomic replica replacement,
+and restart-persistent withheld rotation acknowledgements whose release is
+gated on a newly authenticated core connection. Its control output exposes no
+IDs or application payload. This does not satisfy the Wave D exit gate until
+the shared cross-repository failure matrix passes.
 
 - compose the actual Bridge, Desktop connector/runtime, and new client core over
   real WSS with a local trusted test CA; never disable certificate validation;

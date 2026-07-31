@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { chmodSync, mkdtempSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, rmSync, statSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { BindingScope, SnapshotMutation } from "../src/index.js";
 import { resolvePathRef, writePrivateFixture, type ControlRoots } from "../test-only/e2e/files.js";
+import { TestOnlyPersistentCommandReconciliation } from "../test-only/e2e/persistent-command.js";
 import { TestOnlyPersistentReplica } from "../test-only/e2e/persistent-replica.js";
 import { TestOnlyPersistentVault } from "../test-only/e2e/persistent-vault.js";
 
@@ -87,6 +88,29 @@ describe("Wave D test-only persistent storage", () => {
     await reloaded.withGenerationCredential(scope, "previous", async (token) => expect(token).toBe("token-generation-one"));
     await reloaded.delete(scope, rotated.vaultRevision);
     expect(new TestOnlyPersistentVault(path).counts()).toEqual({ bindings: 0, previousGenerations: 0 });
+  });
+
+  test("command reconciliation persists IDs and input, and fences every same-ID retry by physical process", () => {
+    const { state } = roots();
+    const path = join(state, "command-reconciliation.json");
+    const original = { command: "session.send-message" as const, sessionId: "session-primary", text: "first input" };
+    const equivalentWithDifferentKeyOrder = { text: "first input", sessionId: "session-primary", command: "session.send-message" as const };
+    const changed = { ...original, text: "changed input" };
+    const commandId = id(60);
+    const idempotencyKey = id(61);
+
+    const firstProcess = new TestOnlyPersistentCommandReconciliation(path, id(62));
+    expect(firstProcess.begin(original, commandId, idempotencyKey)).toEqual({ commandId, idempotencyKey, input: original });
+    expect(() => firstProcess.same(original)).toThrow("INVALID_STATE");
+    expect(statSync(path).mode & 0o777).toBe(0o600);
+
+    const restartedProcess = new TestOnlyPersistentCommandReconciliation(path, id(63));
+    expect(restartedProcess.same(equivalentWithDifferentKeyOrder)).toEqual({ commandId, idempotencyKey, input: original });
+    expect(() => restartedProcess.conflict(changed)).toThrow("INVALID_STATE");
+
+    const conflictProbeProcess = new TestOnlyPersistentCommandReconciliation(path, id(64));
+    expect(conflictProbeProcess.conflict(changed)).toEqual({ commandId, idempotencyKey, input: changed });
+    expect(() => conflictProbeProcess.same(changed)).toThrow("IDEMPOTENCY_CONFLICT");
   });
 
   test("replica keeps resync sticky across reload until one atomic replacement", async () => {

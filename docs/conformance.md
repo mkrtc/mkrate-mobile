@@ -81,9 +81,15 @@ pin and is not a current conformance gate.
 
 The client-core foundation remains a scoped host PASS, not native or beta
 conformance. Focused Wave D Mobile tests now cover real Node TLS/WSS with an
-explicit test CA, hostname mismatch, compression disabled, payload bounds, and
-crash-atomic test-only file storage. Integrated Bridge/Desktop/Mobile results
-remain a separate Wave D gate. Native token storage, platform TLS/WSS, React
+explicit test CA, hostname mismatch, compression disabled, payload bounds,
+crash-atomic test-only file storage, restart-fenced same-ID command
+reconciliation, a sticky durable `resync-required` state cleared only by atomic
+replica replacement, and persisted rotation acknowledgements released through
+a newly opened WSS connection. The closed driver requires an authenticated
+core phase before releasing such an acknowledgement; authenticated
+Bridge-restart behavior remains part of the integrated cross-repository gate.
+Integrated Bridge/Desktop/Mobile results remain a separate Wave D gate. Native
+token storage, platform TLS/WSS, React
 Native enrollment UI, production local database behavior, platform lifecycle,
 and device fixture execution still do not exist. Historical Expo/Rust evidence
 remains limited to native-module feasibility against the retired relay/Noise

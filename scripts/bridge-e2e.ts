@@ -24,11 +24,18 @@ import {
   assertPrivateFile,
   atomicWritePrivateJson,
   readJsonFile,
+  removePrivateFile,
   resolvePathRef,
   type ControlRoots,
   type PathRef,
 } from "../packages/client-core/test-only/e2e/files.js";
 import { TestOnlyNodeWssFactory } from "../packages/client-core/test-only/e2e/node-wss.js";
+import {
+  CommandReconciliationError,
+  TestOnlyPersistentCommandReconciliation,
+  type ReconciledCommand,
+  type ReconciliationMode,
+} from "../packages/client-core/test-only/e2e/persistent-command.js";
 import { TestOnlyPersistentReplica } from "../packages/client-core/test-only/e2e/persistent-replica.js";
 import {
   TestOnlyPersistentVault,
@@ -66,7 +73,7 @@ const OPERATIONS = [
 ] as const;
 
 type Operation = (typeof OPERATIONS)[number];
-type DriverStateName = "negotiated" | "paired" | "authenticated" | "disconnected" | "revoked" | "stopped";
+type DriverStateName = "negotiated" | "paired" | "authenticated" | "resync-required" | "disconnected" | "revoked" | "stopped";
 type ErrorCode =
   | "INVALID_REQUEST"
   | "UNKNOWN_OPERATION"
@@ -136,6 +143,15 @@ function uint(value: unknown): number {
   return value;
 }
 
+function opaqueId(): string {
+  return Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("base64url");
+}
+
+function reconciliationMode(value: unknown): ReconciliationMode {
+  if (value !== "fresh" && value !== "begin" && value !== "same" && value !== "conflict") throw new DriverFailure("INVALID_REQUEST");
+  return value;
+}
+
 function parsePathRef(value: unknown): PathRef {
   const record = exactObject(value, ["area", "path"]);
   if (record.area !== "secrets" && record.area !== "state" && record.area !== "control") throw new DriverFailure("INVALID_PATH_REF");
@@ -181,6 +197,9 @@ function parsePersistedState(value: unknown): PersistedDriverState {
 
 function errorCode(error: unknown): ErrorCode {
   if (error instanceof DriverFailure) return error.code;
+  if (error instanceof CommandReconciliationError) {
+    return error.code === "INVALID_STATE" ? "INVALID_STATE" : "INTERNAL_FAILURE";
+  }
   if (error instanceof ClientCoreError) {
     if (error.code === "RESYNC_REQUIRED") return "RESYNC_REQUIRED";
     if (error.code === "NOT_AUTHENTICATED" || error.code === "NOT_NEGOTIATED" || error.code === "CREDENTIAL_MISSING") return "INVALID_STATE";
@@ -244,12 +263,15 @@ class MobileE2eDriver {
   readonly #vaultPath: string;
   readonly #replicaPath: string;
   readonly #ackPath: string;
+  readonly #commandPath: string;
+  readonly #processInstanceId = opaqueId();
   #persisted: PersistedDriverState;
   #state: DriverStateName = "stopped";
   #bridgeUrl: string | null = null;
   #caCertPath: string | null = null;
   #vault: TestOnlyPersistentVault | null = null;
   #replica: TestOnlyPersistentReplica | null = null;
+  #commands: TestOnlyPersistentCommandReconciliation | null = null;
   #transport: TestOnlyNodeWssFactory | null = null;
   #core: BridgeClientCore | null = null;
   #pairing: Promise<BindingMetadata> | null = null;
@@ -267,6 +289,7 @@ class MobileE2eDriver {
     this.#vaultPath = join(this.#roots.secrets, "mobile-vault.json");
     this.#replicaPath = join(this.#roots.state, "mobile-replica.json");
     this.#ackPath = join(this.#roots.state, "mobile-pending-rotation-ack.json");
+    this.#commandPath = join(this.#roots.state, "mobile-command-reconciliation.json");
     this.#persisted = this.#loadDriverState();
   }
 
@@ -306,6 +329,7 @@ class MobileE2eDriver {
     this.#caCertPath = caCertPath;
     this.#vault = new TestOnlyPersistentVault(this.#vaultPath);
     this.#replica = new TestOnlyPersistentReplica(this.#replicaPath);
+    this.#commands = new TestOnlyPersistentCommandReconciliation(this.#commandPath, this.#processInstanceId);
     this.#transport = new TestOnlyNodeWssFactory({ caCertPath, tlsServerName: "bridge.localhost", withheldAckPath: this.#ackPath });
     this.#core = this.#newCore(this.#transport, this.#vault, this.#replica);
     await this.#core.connect(bridgeUrl, this.#persisted.scope?.deploymentId);
@@ -343,7 +367,13 @@ class MobileE2eDriver {
     if (this.#pairing === null) throw new DriverFailure("INVALID_STATE");
     const metadata = await within(this.#pairing, timeoutMs(input.timeoutMs));
     this.#pairing = null;
-    this.#persisted = { ...this.#persisted, scope: this.#scopeFromMetadata(metadata) };
+    this.#persisted = {
+      ...this.#persisted,
+      scope: this.#scopeFromMetadata(metadata),
+      primaryWorkspaceId: null,
+      primarySessionId: null,
+      revoked: false,
+    };
     this.#commitDriverState();
     this.#state = "paired";
     return { state: "paired", capabilityCount: metadata.grantedCapabilities.length };
@@ -355,8 +385,8 @@ class MobileE2eDriver {
     const core = this.#requireCore();
     const scope = this.#requireScope();
     await within(core.authenticate(scope), timeoutMs(input.timeoutMs));
-    this.#state = "authenticated";
-    return { state: "authenticated" };
+    this.#state = this.#persistentResyncRequired() ? "resync-required" : "authenticated";
+    return { state: this.#state };
   }
 
   async #disconnect(args: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -372,9 +402,9 @@ class MobileE2eDriver {
     if (this.#persisted.revoked) throw new DriverFailure("AUTH_REJECTED");
     const scope = this.#requireScope();
     await within(this.#requireCore().connectAndAuthenticate(scope), timeoutMs(input.timeoutMs));
-    this.#state = "authenticated";
+    this.#state = this.#persistentResyncRequired() ? "resync-required" : "authenticated";
     this.#subscriptionPrimary = false;
-    return { state: "authenticated" };
+    return { state: this.#state };
   }
 
   async #driverState(args: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -383,12 +413,13 @@ class MobileE2eDriver {
     const vault = this.#vault;
     const replica = this.#replica;
     const scope = this.#persisted.scope;
-    const replicaStatus = replica?.status(scope, this.#persisted.primarySessionId) ?? { eventCount: 0 };
+    const replicaStatus = replica?.status(scope, this.#persisted.primarySessionId) ?? { eventCount: 0, resyncRequired: false };
     const counts = vault?.counts() ?? { bindings: 0, previousGenerations: 0 };
     const corePhase = this.#core?.state.phase;
     if (this.#persisted.revoked || corePhase === "revoked") this.#state = "revoked";
+    else if (replicaStatus.resyncRequired || corePhase === "resync-required") this.#state = "resync-required";
     else if (this.#state !== "stopped" && this.#state !== "disconnected") {
-      if (corePhase === "authenticated" || corePhase === "resync-required") this.#state = "authenticated";
+      if (corePhase === "authenticated") this.#state = "authenticated";
       else if (corePhase === "credential-installed") this.#state = "paired";
       else if (corePhase === "connected") this.#state = "negotiated";
     }
@@ -418,7 +449,9 @@ class MobileE2eDriver {
 
   async #command(args: Record<string, unknown>): Promise<Record<string, unknown>> {
     if (typeof args.command !== "string") throw new DriverFailure("INVALID_REQUEST");
-    if (args.command !== "session.snapshot" && this.#persistentResyncRequired()) throw new DriverFailure("RESYNC_REQUIRED");
+    // Only mobile.replica.replace may clear a sticky durable marker. The
+    // general command surface cannot bypass that atomic recovery operation.
+    if (this.#persistentResyncRequired()) throw new DriverFailure("RESYNC_REQUIRED");
     switch (args.command) {
       case "workspace.list-local": {
         exactObject(args, ["command"]);
@@ -478,13 +511,36 @@ class MobileE2eDriver {
         };
       }
       case "session.send-message": {
-        const input = exactObject(args, ["command", "session", "payloadRef"]);
+        const input = exactObject(args, ["command", "session", "payloadRef", "reconcile"]);
         if (input.session !== "primary") throw new DriverFailure("INVALID_REQUEST");
         const ref = parsePathRef(input.payloadRef);
         if (ref.area !== "state") throw new DriverFailure("INVALID_PATH_REF");
         const payload = exactObject(readJsonFile(resolvePathRef(this.#roots, ref)), ["v", "text"]);
         if (payload.v !== 1 || typeof payload.text !== "string") throw new DriverFailure("INVALID_REQUEST");
-        const result = await this.#sendCommand({ command: "session.send-message", sessionId: this.#requireSessionAlias(), text: payload.text });
+        const mode = reconciliationMode(input.reconcile);
+        const command: CommandPayload = { command: "session.send-message", sessionId: this.#requireSessionAlias(), text: payload.text };
+        let result: CommandResultBody;
+        if (mode === "fresh") {
+          result = await this.#sendCommand(command);
+        } else {
+          let reconciled: ReconciledCommand;
+          try {
+            reconciled = mode === "begin"
+              ? this.#requireCommands().begin(command, opaqueId(), opaqueId())
+              : mode === "same"
+                ? this.#requireCommands().same(command)
+                : this.#requireCommands().conflict(command);
+          } catch (error) {
+            if (error instanceof CommandReconciliationError && error.code === "IDEMPOTENCY_CONFLICT") {
+              return { outcome: "idempotency-conflict" };
+            }
+            throw error;
+          }
+          result = await this.#sendCommand(reconciled.input, {
+            commandId: reconciled.commandId,
+            idempotencyKey: reconciled.idempotencyKey,
+          });
+        }
         if (result.outcome === "error") return this.#mutatingError(result);
         if (result.result.command !== "session.send-message") throw new DriverFailure("INTERNAL_FAILURE");
         return { outcome: "ok", accepted: true, messageIdPresent: result.result.messageId.length > 0 };
@@ -524,6 +580,7 @@ class MobileE2eDriver {
     const result = await within(this.#requireCore().sendCommand({ command: "session.snapshot", sessionId: this.#requireSessionAlias() }), timeoutMs(input.timeoutMs));
     if (result.outcome !== "success") throw new DriverFailure(result.error.code === "RESYNC_REQUIRED" ? "RESYNC_REQUIRED" : "UNAVAILABLE");
     if (result.result.command !== "session.snapshot") throw new DriverFailure("INTERNAL_FAILURE");
+    this.#state = "authenticated";
     return {
       state: "replaced",
       eventCount: result.result.events.length,
@@ -563,6 +620,8 @@ class MobileE2eDriver {
     const input = exactObject(args, ["timeoutMs"]);
     timeoutMs(input.timeoutMs);
     assertPrivateFile(this.#ackPath);
+    const phase = this.#requireCore().state.phase;
+    if (phase !== "authenticated" && phase !== "resync-required") throw new DriverFailure("INVALID_STATE");
     this.#requireTransport().releaseWithheldAck();
     return { state: "acknowledged" };
   }
@@ -576,6 +635,8 @@ class MobileE2eDriver {
     if (this.#requireVault().counts().bindings !== 0 || this.#requireReplica().status(this.#persisted.scope, this.#persisted.primarySessionId).eventCount !== 0) {
       throw new DriverFailure("INTERNAL_FAILURE");
     }
+    removePrivateFile(this.#commandPath);
+    removePrivateFile(this.#ackPath);
     this.#persisted = { ...this.#persisted, revoked: true };
     this.#commitDriverState();
     this.#state = "revoked";
@@ -587,13 +648,13 @@ class MobileE2eDriver {
       transportFactory: transport,
       vault,
       replica,
-      clientVersion: "mkrate-mobile-wave-d-e2e/1",
+      clientVersion: "1.0.0-wave-d-e2e",
       reconnectDelaysMs: [100, 250, 500, 1_000],
     });
   }
 
-  async #sendCommand(payload: CommandPayload): Promise<CommandResultBody> {
-    return this.#requireCore().sendCommand(payload);
+  async #sendCommand(payload: CommandPayload, options: { readonly commandId?: string; readonly idempotencyKey?: string } = {}): Promise<CommandResultBody> {
+    return this.#requireCore().sendCommand(payload, options);
   }
 
   #readOnlyError(result: Extract<CommandResultBody, { outcome: "error" }>): never {
@@ -604,6 +665,7 @@ class MobileE2eDriver {
   #mutatingError(result: Extract<CommandResultBody, { outcome: "error" }>): Record<string, unknown> {
     if (result.error.code === "DELIVERY_UNKNOWN") return { outcome: "delivery-unknown" };
     if (result.error.code === "UNAVAILABLE") return { outcome: "unavailable" };
+    if (result.error.code === "IDEMPOTENCY_CONFLICT") return { outcome: "idempotency-conflict" };
     throw new DriverFailure(result.error.code === "RESYNC_REQUIRED" ? "RESYNC_REQUIRED" : "INTERNAL_FAILURE");
   }
 
@@ -663,6 +725,10 @@ class MobileE2eDriver {
   #requireReplica(): TestOnlyPersistentReplica {
     if (this.#replica === null) throw new DriverFailure("NOT_READY");
     return this.#replica;
+  }
+  #requireCommands(): TestOnlyPersistentCommandReconciliation {
+    if (this.#commands === null) throw new DriverFailure("NOT_READY");
+    return this.#commands;
   }
   #requireScope(): BindingScope {
     const scope = this.#persisted.scope;

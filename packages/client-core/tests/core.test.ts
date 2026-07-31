@@ -116,6 +116,35 @@ function event(sessionId: string, cursor: string, seed: number) {
   };
 }
 
+describe("deployment negotiation serialization", () => {
+  test("serializes the exact strict SemVer clientVersion in deployment.negotiate", async () => {
+    const harness = createHarness({ clientVersion: "1.0.0-wave-d-e2e" });
+    const pending = harness.core.connect(harness.scope.origin, harness.scope.deploymentId);
+    await flush();
+    const request = sent(harness, "deployment.negotiate");
+    const raw = JSON.parse(harness.transport.current.rawSent[0] ?? "null") as Record<string, unknown>;
+    expect(raw).toMatchObject({
+      type: "deployment.negotiate",
+      endpoint: "mobile",
+      clientVersion: "1.0.0-wave-d-e2e",
+      requestId: request.requestId,
+      version: 1,
+    });
+    harness.transport.current.server({
+      type: "deployment.accepted",
+      endpoint: "mobile",
+      deploymentId: harness.scope.deploymentId,
+      protocolVersion: 1,
+      capabilities: [...COMMAND_CAPABILITIES],
+      serverTimeMs: harness.scheduler.now(),
+      requestId: request.requestId,
+      version: 1,
+    });
+    await harness.core.settled();
+    await pending;
+  });
+});
+
 describe("authenticated tuple and correlation gates", () => {
   test("fails closed when snapshot and resync-marker transactions both fail", async () => {
     const harness = createHarness();
