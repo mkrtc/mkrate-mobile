@@ -1,0 +1,12 @@
+{
+  "name": "mkrate-mobile",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "packageManager": "bun@1.3.14",
+  "scripts": {
+    "verify:client-core": "cd packages/client-core && bun run verify",
+    "verify:repository": "bun run scripts/verify-repository.ts",
+    "verify": "bun run verify:client-core && bun run verify:repository"
+  }
+}

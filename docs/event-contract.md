@@ -4,7 +4,7 @@
 
 This document describes the **current Trusted Bridge v1** Mobile replica contract.
 The canonical wire schemas and inferred types are the vendored, hash-pinned
-`@mkrate/bridge-protocol` 1.0.0 artifact. Desktop is authoritative for session
+`@mkrate/bridge-protocol` 1.0.1 artifact. Desktop is authoritative for session
 state and execution. Bridge validates and routes frames transiently over TLS/WSS;
 it does not persist, queue, or replay command, result, snapshot, or timeline
 payloads.

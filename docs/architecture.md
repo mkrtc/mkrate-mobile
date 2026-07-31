@@ -3,13 +3,15 @@
 ## Status
 
 This is the target architecture for a future production React Native client
-connecting to a **self-hosted Mkrate Bridge**. It replaces the previously
-documented opaque end-to-end-encrypted relay design (Noise handshakes,
-per-binding Ed25519/X25519 keys, five-word SAS comparison), which is
-superseded and not being finished. A disposable native-runtime evidence lab
-exists under `spikes/expo-prebuild`; it was built against the retired design,
-is not the production runtime, session client, or Bridge connector, and does
-not change the authority model below.
+connecting to a **self-hosted Mkrate Bridge**. The platform-independent
+lifecycle and policy layer now exists as the fresh
+[`packages/client-core`](../packages/client-core/README.md) module; it is not a
+React Native application and ships no WSS, platform secure-vault, or database
+adapter. It replaces none of those deferred platform boundaries. The earlier
+opaque end-to-end-encrypted relay design (Noise handshakes, per-binding
+Ed25519/X25519 keys, five-word SAS comparison) remains superseded. A disposable
+native-runtime evidence lab under `spikes/expo-prebuild` was built against that
+retired design and does not change the authority model below.
 
 ## Product boundary
 
@@ -92,7 +94,7 @@ cross-deployment data merges that erase provenance.
    isolated per binding.
 4. **Protocol adapter** — consumes a pinned canonical Bridge protocol
    artifact (`@mkrate/bridge-protocol`, currently vendored as the exact
-   `vendor/mkrate-bridge-protocol-1.0.0.tgz` vertical-slice artifact); it
+   `vendor/mkrate-bridge-protocol-1.0.1.tgz` vertical-slice artifact); it
    does not reproduce schemas or encoders locally.
 5. **Bridge session transport** — a WSS connection to the configured Bridge
    URL, authenticated with the stored per-binding token.
@@ -131,32 +133,26 @@ instance behind it is independently authoritative and may be offline. A
 Bridge outage reduces connectivity but must not transfer authority to the
 Bridge or the mobile client.
 
-## Proposed future source tree
+## Current and future source boundaries
 
-The tree below is a proposal, not generated code:
+The current production-oriented code is deliberately one platform-independent
+package:
 
 ```text
-mkrate-mobile/
-├── apps/mobile/
-│   ├── src/app/                 # composition and navigation
-│   ├── src/features/pairing/    # Bridge URL entry, enrollment UX/state machine
-│   ├── src/features/desktops/   # multi-PC/multi-deployment selection and status
-│   ├── src/features/sessions/   # session list and timeline UI
-│   ├── src/features/requests/   # command outbox/delivery outcomes
-│   ├── src/platform/            # secure store, camera, push, lifecycle
-│   └── src/testing/             # fixtures and test adapters
-├── packages/client-core/
-│   ├── bindings/                # binding lifecycle interfaces
-│   ├── events/                  # ordered replica/cursor logic
-│   ├── transport/                # protocol adapter and stream lifecycle
-│   └── policy/                  # fail-closed invariants
-├── tests/conformance/           # canonical protocol fixture runner
-└── docs/
+packages/client-core/
+├── src/core.ts           # lifecycle orchestration, correlation, deadlines
+├── src/state-machine.ts  # pure fail-closed reducer
+├── src/storage.ts        # vault and replica interfaces only
+├── src/logger.ts         # closed metadata event union
+├── scripts/              # artifact/conformance byte binding
+└── tests/                # test-only fakes and adversarial coverage
 ```
 
-Boundaries SHOULD keep pure event/binding logic testable independently of
-React Native while platform tokens remain non-exportable when the OS
-supports it.
+A future `apps/mobile` React Native shell will compose this core with selected
+platform WSS/TLS, Keychain/Keystore, database, lifecycle, camera, and push
+adapters. Test-only memory adapters are not exported. Boundaries keep pure
+state and policy testable independently while production token protection and
+replica durability remain platform-owned evidence gates.
 
 ## Explicitly deferred
 

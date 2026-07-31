@@ -4,9 +4,10 @@
 
 This threat model covers the planned mobile client, desktop connector
 boundary, and a **self-hosted, single-tenant Bridge** that its own operator
-trusts. It is a design gate; only explicitly recorded historical native
-evidence exists (see [conformance.md](conformance.md)), and it was recorded
-against the now-superseded opaque-relay design. TLS/WSS protects network
+trusts. A production-oriented platform-independent client core now enforces
+host-level lifecycle, tuple/correlation, storage-interface, resync, and logging
+policy (see [conformance.md](conformance.md)); no platform vault, real WSS/TLS
+adapter, replica database, or native client evidence exists yet. TLS/WSS protects network
 transport between mobile, desktop, and the Bridge. Unlike the earlier design,
 this architecture does **not** add a further end-to-end-encryption layer
 above TLS for v1: the Bridge is trusted by the person who deployed it, and
@@ -119,7 +120,9 @@ cryptographic layer this design does not build.
   platform secure storage, preferably non-exportable and hardware-backed
   where available. Token bytes do not cross the JavaScript bridge more than
   necessary for use and never reach logs, crash reports, analytics, or
-  clipboard.
+  clipboard. The current core defines only a tuple-scoped, compare-and-swap
+  vault interface; its test vault is test-only and is not secure-storage
+  evidence.
 - Session replicas and logs exclude source credentials, hidden prompts, raw
   stacks, and sensitive tool input. Local content retention and at-rest
   encryption require a separate decision before beta.
@@ -143,6 +146,22 @@ cryptographic layer this design does not build.
 - Push notifications cannot guarantee delivery and are not an event log.
 - Expo/CNG reduces checked-in native drift but does not prove generated-project,
   native-library, signing, or device security; those remain evidence gates.
+
+## Current client-core controls and residual platform gap
+
+The production-oriented core accepts logs only through a closed metadata union;
+raw wire frames, tokens, pairing material, and application payload have no
+logger field. Authentication, token operations, commands, subscriptions, and
+timeline events are fenced by the exact binding tuple and current connection
+or operation epoch. Rotation is acknowledged to the Bridge only after the vault
+reports a durable compare-and-swap commit; revoke settles to the caller only
+after tuple-scoped vault and replica cleanup commit. Resync remains terminal
+until a replacement snapshot transaction commits.
+
+These controls cannot prove that a future Keychain/Keystore adapter is atomic,
+non-backed-up, hardware-bound, or secret-safe; nor can they prove TLS trust,
+certificate handling, database durability, or process-restart recovery. Those
+remain separate platform and E2E gates, not implicit properties of the core.
 
 ## Historical native evidence (superseded design)
 

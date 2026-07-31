@@ -17,7 +17,7 @@ The canonical protocol package is **`@mkrate/bridge-protocol`**. It
 supersedes the earlier `@mkrate/relay-protocol` line, which described the now
 superseded opaque end-to-end-encrypted relay/Noise design. For the current
 local vertical slice, Mobile consumes the exact vendored
-`@mkrate/bridge-protocol` 1.0.0 artifact and verifies it through the root
+`@mkrate/bridge-protocol` 1.0.1 artifact and verifies it through the root
 artifact lock; package publication remains separate. None of the earlier
 `@mkrate/relay-protocol` fixtures or schemas carry forward as normative for
 the Bridge model.
@@ -69,9 +69,16 @@ fixture-set SHA-256, protocol epoch/version, and public provenance. A GitHub
 Release may only mirror the byte-identical npm tarball; it is not a second
 canonical channel.
 
-**Production client bootstrap remains blocked at the protocol adapter
-boundary until `@mkrate/bridge-protocol` is published and its provenance is
-independently verified.**
+The platform-independent client-core foundation now consumes the local,
+byte-bound 1.0.1 tarball. Its verifier checks the approved tarball digest,
+every installed package file, canonical SHA256SUMS, all ten required fixture
+classes, exported fixture inputs, hashes, QR parsing, and valid message
+parsers. This is local vertical-slice conformance only.
+
+**Beta/release consumption remains blocked until `@mkrate/bridge-protocol` is
+published through the approved channel and registry provenance is independently
+verified.** Local byte binding does not establish publisher identity,
+immutability at the registry, or mobile release provenance.
 
 ## Change process
 

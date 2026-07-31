@@ -2,14 +2,18 @@
 
 ## Current status
 
-Mkrate Mobile has no production application or supported release. It contains
-a disposable executable native-runtime research lab (`spikes/expo-prebuild`)
-built against a **superseded** opaque end-to-end-encrypted relay design. That
-lab is historical evidence only and is not being extended toward the current
-trusted self-hosted **Bridge** architecture described in this repository's
-docs. Passing package, host, generated-project, or release-wiring checks in
-the historical lab are not claims that pairing, secure storage, or Bridge
-connectivity is production-ready for the current architecture.
+Mkrate Mobile has no production application or supported release. It now
+contains a fresh production-oriented, platform-independent Bridge v1 client
+core under `packages/client-core`, with scoped host tests for lifecycle,
+correlation, storage contracts, logging, and resync. It does **not** contain or
+prove a platform secure vault, real TLS/WSS adapter, replica database, native
+application, or device conformance.
+
+The disposable `spikes/bridge-v1-headless` package is archived at its historical
+1.0.0 protocol pin and was not promoted. The separate `spikes/expo-prebuild` lab targets the
+**superseded** encrypted-relay design and remains historical evidence only.
+Passing core or historical host checks is not a claim that pairing, secure
+storage, TLS, or Bridge connectivity is production-ready.
 
 ## Reporting a vulnerability
 
@@ -55,9 +59,12 @@ considered beta-ready unless they:
    deployment-mismatched token;
 7. preserve user-visible errors and interrupted turns in the ordered session
    timeline without leaking raw stack traces, secrets, hidden prompts, or
-   sensitive tool input; and
-8. fail closed whenever TLS trust, token validity, or deployment identity
-   cannot be verified.
+   sensitive tool input;
+8. expose logs only through a closed metadata schema; raw wire messages,
+   application payloads, and tokens must not cross the logger boundary; and
+9. fail closed whenever TLS trust, token validity, deployment identity,
+   operation epoch, correlation tuple, or replica continuity cannot be
+   verified.
 
 See the [threat model](docs/threat-model.md), [credential lifecycle](docs/credentials.md),
 and [conformance gate](docs/conformance.md).

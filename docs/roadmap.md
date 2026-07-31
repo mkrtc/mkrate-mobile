@@ -12,85 +12,66 @@ Git as historical Expo/React Native native-runtime evidence only (see
 [the runtime decision brief](decisions/react-native-runtime.md)) and is not
 being extended toward Bridge v1.
 
-## Current milestone: Bridge v1 documentation foundation
+## Current milestone: Wave C production client-core foundation
 
-Status: **normative docs updated; no executable Bridge client or Bridge
-server work has started in this repository**.
+Status: **scoped host PASS; platform and real-WSS work remain blocked**.
 
-Acceptance criteria:
+The fresh [`packages/client-core`](../packages/client-core/README.md) module is
+separate from both disposable spikes and now provides:
 
-- public README and policies truthfully describe repository status under the
-  Bridge model, including that the historical spike is inactive research
-  evidence;
-- self-hosted/custom-URL, single-tenant, no-central-account,
-  desktop-authoritative, and TLS/WSS-not-further-E2EE boundaries are
-  documented;
-- pairing/enrollment, credential (token), threat, ordered event/error, and
-  protocol governance contracts describe the Bridge model normatively enough
-  to test;
-- the future `@mkrate/bridge-protocol` package is named as the canonical
-  channel without claiming it is published or consumed;
-- Expo versus bare React Native and all native dependency choices remain
-  open, informed by — but not blocked on — historical Expo/React Native
-  evidence gathered under the retired design;
-- proposed source boundaries and later gates are documented without
-  scaffolding;
-- Apache-2.0 license and upstream/trademark-safe attribution are present; and
-- local Markdown/link/whitespace and misleading-claim checks pass.
+- explicit reducer transitions, connection and operation epochs, and
+  single-flight lifecycle operations;
+- exact authenticated tuple gating including canonical origin and device;
+- full request/command/subscription/timeline correlation with duplicate-ID
+  rejection that never replaces an in-flight promise;
+- async-vault race fencing, deadlines, bounded reconnect, and terminal close
+  semantics;
+- tuple-scoped durable vault and replica interfaces, durable-before-ack token
+  rotation, and durable local cleanup before revoke settles;
+- terminal `resync-required` until a replacement snapshot transaction commits;
+- closed metadata-only logging with payload/token canary tests; and
+- byte binding of every installed protocol package file to the approved 1.0.1
+  tarball plus canonical checksum, fixture, hash, QR, and parser verification.
 
-## Next: Bridge protocol and connector foundations (separate approval)
+Exact Bun 1.3.14 host verification passes. This milestone does **not** provide
+or prove a Keychain/Keystore implementation, database, real TLS/WSS transport,
+React Native application, background behavior, iOS/Android conformance,
+published protocol provenance, or beta readiness.
 
-Not started. Requires:
+## Next: Wave D real headless interoperability E2E
 
-- a canonical Bridge protocol repository defining control schemas, token
-  issuance/rotation/revocation semantics, ordered event envelopes, and
-  conformance fixtures;
-- a pinned, version-matched `@mkrate/bridge-protocol` distribution channel;
-  and
-- a minimal desktop-side Bridge connector proven against a local, self-hosted
-  Bridge before any mobile client work claims protocol conformance.
+- compose the actual Bridge, Desktop connector/runtime, and new client core over
+  real WSS with a local trusted test CA; never disable certificate validation;
+- use test-only subprocess-persistent vault and replica adapters so restart,
+  lost-ack, rotation, revoke, and resync behavior is real rather than mocked;
+- cover enrollment, approval, auth, list/snapshot/subscribe, send/cancel,
+  reconnect, Desktop/Bridge restart, offline gap, rotation, and revoke;
+- prove tokens and application-payload canaries are absent from Bridge database,
+  logs, metrics, and evidence; and
+- bind evidence to exact repository commits, Bun toolchains, and protocol
+  artifact digest without recording secrets.
 
-## Next: minimal mobile client bootstrap (separate approval)
+Exit gate: Desktop-authoritative outcomes survive the required failure matrix,
+all three repositories pass their own gates, and an independent review accepts
+the evidence. This does not substitute for native secure-storage or device
+conformance.
 
-Only after the protocol/connector foundation above:
+## Next: platform mobile client bootstrap
 
-- create the React Native project and deterministic toolchain;
-- implement dependency-injected platform boundaries and fake-data
-  navigation;
-- implement secure per-binding token storage and a Bridge/desktop registry;
-- consume (do not copy) the pinned `@mkrate/bridge-protocol` artifact; and
-- run canonical protocol fixtures on iOS and Android.
+After Wave D:
 
-Exit gate: clean builds/tests, no live Bridge dependency for build/test, fixture
-parity, no secrets in logs/storage, and two bindings remain isolated.
+- choose React Native/Expo composition and deterministic native toolchain;
+- implement and independently probe platform secure per-binding token storage,
+  non-backup/reinstall behavior, and atomic compare-and-swap semantics;
+- implement the real platform WSS/TLS and transactional replica adapters;
+- add Bridge URL, pairing, desktop registry, session, and request UI using the
+  shared Mkrate visual language; and
+- run canonical fixture classes and lifecycle failures on supported iOS and
+  Android targets.
 
-## Next: enrollment and connection vertical slice
-
-- Bridge URL entry with TLS validation and the mobile connection-state model
-  (see [pairing.md](pairing.md));
-- leased QR and manual enrollment UI;
-- explicit desktop approval and atomic token issuance/installation;
-- timeout, rejection, partial-failure, reinstall, and binding-specific
-  revocation; and
-- authenticated Bridge stream lifecycle with bounded reconnect.
-
-Exit gate: negative fixtures and end-to-end tests prove no cross-desktop or
-cross-deployment authority, no enrollment after lease closure, and no
-half-installed usable binding.
-
-## Next: faithful sessions and requests
-
-- Bridge/desktop registry and ordered event replica;
-- all required message/progress/subagent/tool/provider/backend/session/interrupted
-  and request-delivery event kinds;
-- dedupe, gap detection, replay, snapshot/resync, conflict fail-closed
-  behavior;
-- idempotent request outbox; and
-- connectivity banner separated from persisted failures.
-
-Exit gate: a provider event such as `usage limit has been reached`, tool/backend
-failures, interrupted turns, and subagent links remain visible and ordered
-across restart/reconnect; no uncertain request becomes false success.
+Exit gate: clean native builds/tests, fixture parity, trusted TLS behavior, no
+secrets in logs/ordinary storage, and isolation across at least two bindings on
+different tuples.
 
 ## Next: background and push readiness
 
@@ -139,5 +120,6 @@ any Bridge v1 milestone above:
 
 This evidence may still inform the open Expo-versus-bare-React-Native runtime
 decision (native module autolinking, CNG determinism, host toolchain
-behavior); it does not establish any Bridge-token, TLS, or enrollment
-conformance, which remain **not started**.
+behavior); it establishes no Bridge-token, TLS, or enrollment conformance.
+Host client-core policy now has separate Wave C evidence, while native vault,
+real TLS/WSS, UI enrollment, and device conformance remain **not started**.

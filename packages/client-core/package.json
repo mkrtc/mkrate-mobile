@@ -1,0 +1,24 @@
+{
+  "name": "@mkrate/mobile-client-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Production-oriented, platform-independent state and policy core for Mkrate Mobile Bridge v1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "packageManager": "bun@1.3.14",
+  "scripts": {
+    "artifact:verify": "bun run scripts/verify-artifact.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests",
+    "verify": "bun run artifact:verify && bun run typecheck && bun run test"
+  },
+  "dependencies": {
+    "@mkrate/bridge-protocol": "file:../../vendor/mkrate-bridge-protocol-1.0.1.tgz"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.14",
+    "typescript": "5.9.3"
+  }
+}

@@ -17,8 +17,11 @@ This gate applies to any chosen:
 - serialization, randomness, time, persistence, and native bridge involved in
   protocol behavior.
 
-No production Bridge client, protocol adapter, or secure-token-storage
-implementation is selected yet.
+A production-oriented platform-independent Bridge client core now exists under
+`packages/client-core`. It consumes the local byte-bound protocol artifact and
+implements lifecycle/correlation/storage contracts, but no real WSS/TLS
+adapter, React Native composition, replica database, or platform
+secure-token-storage implementation is selected yet.
 
 ## Historical native evidence (superseded design)
 
@@ -38,7 +41,7 @@ The Bridge protocol package is the sole canonical owner of protocol schemas,
 encoders, token/enrollment semantics, security limits, safe ranges, and
 fixtures, distributed as a version-pinned `@mkrate/bridge-protocol` package.
 For the current vertical slice, Mobile consumes the exact vendored artifact
-`vendor/mkrate-bridge-protocol-1.0.0.tgz` and verifies it against the root
+`vendor/mkrate-bridge-protocol-1.0.1.tgz` and verifies it against the root
 artifact lock; external publication remains a separate release decision. It
 MUST NOT copy schemas or fixture logic into this repository.
 
@@ -65,15 +68,21 @@ The future harness must run shared positive and negative fixtures for:
 Exact fixture names and bytes belong to the canonical Bridge protocol
 artifact, not this document.
 
-## Current status (2026-07-28)
+## Current status (2026-07-31)
 
-A canonical Bridge protocol artifact now exists for the local vertical slice
-and the headless client consumes it directly. Native token-storage
-implementation and enrollment UI still do not exist. The historical evidence
-referenced above proves only Expo/React Native native-module feasibility
-against the retired relay/Noise design (see the runtime decision brief); it
-does not establish any pass/fail state for native storage, UI, TLS/device, or
-store-release fixture classes.
+A canonical Bridge protocol artifact exists for the local vertical slice. The
+new production-oriented client core verifies the tarball and installed package
+bytes plus canonical fixture inputs, and adversarial host tests cover reducer
+transitions, tuple/correlation substitution, async-vault fencing, durable
+rotation/revocation, terminal resync, logger canaries, deadlines, and bounded
+reconnect. The unchanged headless spike is archived at its historical 1.0.0
+pin and is not a current conformance gate.
+
+This is a scoped host PASS, not native or beta conformance. Native token
+storage, real TLS/WSS, React Native enrollment UI, local database behavior,
+platform lifecycle, and device fixture execution still do not exist. Historical
+Expo/Rust evidence remains limited to native-module feasibility against the
+retired relay/Noise design.
 
 ## Native/platform acceptance matrix
 

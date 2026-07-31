@@ -1,8 +1,10 @@
 # Mkrate Mobile documentation
 
 This index describes the acceptance contract for the **trusted self-hosted
-Bridge** architecture. No production mobile app, published protocol package,
-Bridge deployment, or store release is claimed. A disposable
+Bridge** architecture. A production-oriented platform-independent client core
+now exists under [`packages/client-core`](../packages/client-core/README.md),
+but no production mobile app, platform vault, real WSS adapter, published
+protocol package, Bridge deployment, or store release is claimed. A disposable
 `spikes/expo-prebuild` lab exists in Git as historical evidence from a
 **superseded** opaque end-to-end-encrypted relay design; it is not the
 active Bridge client (see

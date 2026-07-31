@@ -3,9 +3,10 @@
 Thank you for helping build a mobile client for self-hosted Mkrate Bridge
 deployments. The repository is resetting from a superseded opaque
 end-to-end-encrypted relay design to a trusted self-hosted **Bridge**
-architecture (see [docs/architecture.md](docs/architecture.md)). Production
-client scaffolding, package publication, deployment, real service
-credentials, and store release remain out of scope.
+architecture (see [docs/architecture.md](docs/architecture.md)). A fresh
+platform-independent client core now exists under `packages/client-core`;
+React Native application scaffolding, platform adapters, package publication,
+deployment, real service credentials, and store release remain out of scope.
 
 By contributing, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 Contributions are licensed under the [Apache License 2.0](LICENSE).
@@ -43,9 +44,9 @@ design and is kept only as historical Expo/React Native native-runtime
 evidence (see [docs/decisions/react-native-runtime.md](docs/decisions/react-native-runtime.md)).
 It is not the active Bridge client. Do not extend it toward the retired
 relay protocol, and do not treat its README or evidence files as normative
-for the current architecture. New executable work toward the Bridge client
-requires its own scoped plan; propose it separately rather than growing the
-historical lab in place.
+for the current architecture. New Bridge lifecycle/policy work belongs in the
+separate `packages/client-core` boundary under an approved scope, never by
+growing either historical/disposable spike in place.
 
 ## Commit and review hygiene
 
