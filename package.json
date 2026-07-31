@@ -5,6 +5,7 @@
   "license": "Apache-2.0",
   "packageManager": "bun@1.3.14",
   "scripts": {
+    "bridge:e2e": "cd packages/client-core && node --import tsx ../../scripts/bridge-e2e.ts",
     "verify:client-core": "cd packages/client-core && bun run verify",
     "verify:repository": "bun run scripts/verify-repository.ts",
     "verify": "bun run verify:client-core && bun run verify:repository"

@@ -23,20 +23,36 @@ or import `spikes/bridge-v1-headless`.
 - byte-for-byte installed-package binding to the approved protocol tarball,
   canonical conformance checksums, fixture inputs, and runtime parsers.
 
+## Wave D headless test composition
+
+The repository now contains [`scripts/bridge-e2e.ts`](../../scripts/bridge-e2e.ts)
+and explicitly test-only adapters under `test-only/e2e`. They compose this core
+with the Node `ws` package, an explicit test CA plus normal
+`bridge.localhost` hostname verification, and subprocess-persistent 0600 JSON
+vault/replica files inside coordinator-owned 0700 directories. The closed
+NDJSON driver exposes only finite states, counts, cursors, booleans, and logical
+`primary` aliases; QR/token/payload bytes never enter stdout.
+
+Direct Bun 1.3.14 launch transparently re-execs the unopened driver under Node
+with the pinned `tsx` loader because Bun shadows the `ws` package and does not
+honor its custom-CA client options. This is a test harness compatibility step,
+not a TLS bypass.
+
 ## Deliberately not implemented
 
-This package does **not** provide a Keychain/Keystore implementation, local
-replica database, real WebSocket/TLS adapter, React Native shell, background
-policy, or push integration. In particular, the test vault and replica live
-only under `tests/`; they are not exported production storage and are not
-secure-storage evidence.
+This package does **not** provide a Keychain/Keystore implementation, production
+local database, React Native/iOS/Android WebSocket adapter, React Native shell,
+background policy, or push integration. The Wave D vault, replica, and Node WSS
+adapter are not production exports and are not native secure-storage, platform
+TLS, or device evidence.
 
 A platform `CredentialVault` must resolve `install`/`delete` only after a
 durable atomic commit and must enforce compare-and-swap revisions for the
 exact tuple. A `ReplicaStore` must make each snapshot replace, append,
-resync marker, and binding clear one durable transaction. A transport adapter
-must enforce normal platform TLS trust (or an explicitly configured test CA in
-headless E2E); certificate verification bypasses are forbidden.
+resync marker, and binding clear one durable transaction. A production
+transport adapter must enforce normal platform TLS trust; the headless adapter
+accepts only an explicit test CA and never disables certificate or hostname
+verification.
 
 ## Verification
 

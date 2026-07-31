@@ -12,9 +12,9 @@ Git as historical Expo/React Native native-runtime evidence only (see
 [the runtime decision brief](decisions/react-native-runtime.md)) and is not
 being extended toward Bridge v1.
 
-## Current milestone: Wave C production client-core foundation
+## Completed foundation: Wave C production client-core
 
-Status: **scoped host PASS; platform and real-WSS work remain blocked**.
+Status: **scoped host PASS; production platform work remains blocked**.
 
 The fresh [`packages/client-core`](../packages/client-core/README.md) module is
 separate from both disposable spikes and now provides:
@@ -38,7 +38,15 @@ or prove a Keychain/Keystore implementation, database, real TLS/WSS transport,
 React Native application, background behavior, iOS/Android conformance,
 published protocol provenance, or beta readiness.
 
-## Next: Wave D real headless interoperability E2E
+## Current: Wave D real headless interoperability E2E
+
+Status: **Mobile driver and focused host gates implemented; integrated
+Bridge/Desktop/Mobile run and independent review still pending**.
+
+Mobile now has a closed-NDJSON driver over the production client core, a real
+Node WSS adapter with explicit test-CA/hostname verification, and explicitly
+test-only subprocess-persistent vault/replica files. This does not satisfy the
+Wave D exit gate until the shared cross-repository failure matrix passes.
 
 - compose the actual Bridge, Desktop connector/runtime, and new client core over
   real WSS with a local trusted test CA; never disable certificate validation;

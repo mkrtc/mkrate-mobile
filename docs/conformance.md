@@ -19,9 +19,10 @@ This gate applies to any chosen:
 
 A production-oriented platform-independent Bridge client core now exists under
 `packages/client-core`. It consumes the local byte-bound protocol artifact and
-implements lifecycle/correlation/storage contracts, but no real WSS/TLS
-adapter, React Native composition, replica database, or platform
-secure-token-storage implementation is selected yet.
+implements lifecycle/correlation/storage contracts. Wave D adds a test-only
+Node WSS adapter and subprocess-persistent JSON vault/replica; no React Native
+composition or production platform WSS/database/secure-token-storage
+implementation is selected yet.
 
 ## Historical native evidence (superseded design)
 
@@ -78,11 +79,15 @@ rotation/revocation, terminal resync, logger canaries, deadlines, and bounded
 reconnect. The unchanged headless spike is archived at its historical 1.0.0
 pin and is not a current conformance gate.
 
-This is a scoped host PASS, not native or beta conformance. Native token
-storage, real TLS/WSS, React Native enrollment UI, local database behavior,
-platform lifecycle, and device fixture execution still do not exist. Historical
-Expo/Rust evidence remains limited to native-module feasibility against the
-retired relay/Noise design.
+The client-core foundation remains a scoped host PASS, not native or beta
+conformance. Focused Wave D Mobile tests now cover real Node TLS/WSS with an
+explicit test CA, hostname mismatch, compression disabled, payload bounds, and
+crash-atomic test-only file storage. Integrated Bridge/Desktop/Mobile results
+remain a separate Wave D gate. Native token storage, platform TLS/WSS, React
+Native enrollment UI, production local database behavior, platform lifecycle,
+and device fixture execution still do not exist. Historical Expo/Rust evidence
+remains limited to native-module feasibility against the retired relay/Noise
+design.
 
 ## Native/platform acceptance matrix
 

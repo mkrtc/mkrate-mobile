@@ -6,8 +6,10 @@ This threat model covers the planned mobile client, desktop connector
 boundary, and a **self-hosted, single-tenant Bridge** that its own operator
 trusts. A production-oriented platform-independent client core now enforces
 host-level lifecycle, tuple/correlation, storage-interface, resync, and logging
-policy (see [conformance.md](conformance.md)); no platform vault, real WSS/TLS
-adapter, replica database, or native client evidence exists yet. TLS/WSS protects network
+policy (see [conformance.md](conformance.md)). A test-only Node WSS adapter and
+subprocess-persistent JSON vault/replica now support Wave D headless evidence;
+no platform vault/WSS/database adapter or native client evidence exists yet.
+TLS/WSS protects network
 transport between mobile, desktop, and the Bridge. Unlike the earlier design,
 this architecture does **not** add a further end-to-end-encryption layer
 above TLS for v1: the Bridge is trusted by the person who deployed it, and
@@ -159,9 +161,11 @@ after tuple-scoped vault and replica cleanup commit. Resync remains terminal
 until a replacement snapshot transaction commits.
 
 These controls cannot prove that a future Keychain/Keystore adapter is atomic,
-non-backed-up, hardware-bound, or secret-safe; nor can they prove TLS trust,
-certificate handling, database durability, or process-restart recovery. Those
-remain separate platform and E2E gates, not implicit properties of the core.
+non-backed-up, hardware-bound, or secret-safe. The Wave D test-only adapters can
+exercise explicit test-CA trust, hostname failure, atomic file replacement, and
+process restart on the host, but cannot prove platform TLS, native secure
+storage, encrypted database durability, backup behavior, or device lifecycle.
+Those remain separate platform gates, not implicit properties of the core.
 
 ## Historical native evidence (superseded design)
 

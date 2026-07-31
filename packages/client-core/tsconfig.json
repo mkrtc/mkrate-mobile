@@ -15,5 +15,5 @@
     "skipLibCheck": false,
     "types": ["bun"]
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts"]
+  "include": ["src/**/*.ts", "scripts/**/*.ts", "test-only/**/*.ts", "tests/**/*.ts", "../../scripts/bridge-e2e.ts"]
 }
